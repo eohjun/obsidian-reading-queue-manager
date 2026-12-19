@@ -1,7 +1,7 @@
 import { PluginSettingTab, Setting, Notice, TFolder } from 'obsidian';
 import { PriorityLevelType } from '../../core/domain/value-objects/priority-level';
 import type { AIProviderType, AISettings } from '../../core/domain/interfaces/llm-provider';
-import { AI_PROVIDERS, getModelsByProvider } from '../../core/domain/constants/model-configs';
+import { DEFAULT_MODELS, AI_PROVIDERS, getModelsByProvider } from '../../core/domain/constants/model-configs';
 import { getAIService } from '../../core/application/services/ai-service';
 import type ReadingQueuePlugin from '../../main';
 
@@ -19,12 +19,7 @@ export interface ReadingQueueSettings {
 export const DEFAULT_AI_SETTINGS: AISettings = {
   provider: 'claude',
   apiKeys: {},
-  models: {
-    claude: 'claude-haiku-4-5',
-    gemini: 'gemini-3.1-flash-lite-preview',
-    openai: 'gpt-5.4-nano',
-    grok: 'grok-4-1-fast-non-reasoning',
-  },
+  models: { ...DEFAULT_MODELS },
   featureModels: {},
   defaultLanguage: 'en',
   budgetLimit: 5.0,

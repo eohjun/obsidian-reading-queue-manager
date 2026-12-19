@@ -4,6 +4,7 @@
  */
 
 import { EventEmitter, getEventEmitter } from './event-emitter';
+import type { AIProviderResponse, FeatureModelSettings, FeatureType } from '../../domain/interfaces/llm-provider';
 import { calculateCost } from '../../domain/constants/model-configs';
 
 export interface UsageRecord {
@@ -41,6 +42,17 @@ export class CostTracker {
    */
   setBudgetLimit(limit: number | undefined): void {
     this.budgetLimit = limit;
+  }
+
+  trackResponse(config: FeatureModelSettings, feature: FeatureType, response: AIProviderResponse): void {
+    const { usage, tokensUsed } = response;
+    if (usage && (usage.inputTokens || usage.outputTokens)) {
+      this.trackUsage(config.provider, config.model, usage.inputTokens, usage.outputTokens, feature);
+    } else if (tokensUsed) {
+      // Retain the previous estimate only for total-only responses.
+      const input = Math.floor(tokensUsed * 0.7);
+      this.trackUsage(config.provider, config.model, input, tokensUsed - input, feature);
+    }
   }
 
   /**

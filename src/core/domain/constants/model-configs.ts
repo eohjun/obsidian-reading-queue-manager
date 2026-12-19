@@ -68,24 +68,21 @@ export const AI_PROVIDERS = SHARED_AI_PROVIDERS;
 
 // ── Default models per feature (plugin-specific) ─────────────────────
 
+export const DEFAULT_MODELS = {
+  claude: AI_PROVIDERS.claude.defaultModel,
+  gemini: AI_PROVIDERS.gemini.defaultModel,
+  openai: AI_PROVIDERS.openai.defaultModel,
+  grok: 'grok-4-1-fast-non-reasoning',
+};
+
 export const FEATURE_DEFAULT_MODELS: Record<FeatureType, Record<SharedAIProviderType, string>> = {
-  'url-analysis': {
-    claude: 'claude-haiku-4-5',
-    gemini: 'gemini-3.1-flash-lite-preview',
-    openai: 'gpt-5.4-nano',
-    grok: 'grok-4-1-fast-non-reasoning',
-  },
-  'tag-suggestion': {
-    claude: 'claude-haiku-4-5',
-    gemini: 'gemini-3.1-flash-lite-preview',
-    openai: 'gpt-5.4-nano',
-    grok: 'grok-4-1-fast-non-reasoning',
-  },
+  'url-analysis': { ...DEFAULT_MODELS },
+  'tag-suggestion': { ...DEFAULT_MODELS },
   'insight-extraction': {
     claude: 'claude-sonnet-4-6',
     gemini: 'gemini-2.5-flash',
     openai: 'gpt-5.4-mini',
-    grok: 'grok-4-1-fast',
+    grok: AI_PROVIDERS.grok.defaultModel,
   },
 };
 
@@ -107,7 +104,7 @@ export function calculateCost(
  * Get models for a specific provider (returns extended ModelConfig with tier).
  */
 export function getModelsByProvider(provider: SharedAIProviderType): ModelConfig[] {
-  return Object.values(MODEL_CONFIGS).filter((m) => m.provider === provider);
+  return sharedGetModelsByProvider(provider).map(extendModelConfig);
 }
 
 /**

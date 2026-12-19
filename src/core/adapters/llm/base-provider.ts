@@ -25,12 +25,8 @@ export abstract class BaseProvider implements ILLMProvider {
    * HTTP request wrapper using Obsidian's requestUrl
    */
   protected async makeRequest<T>(options: RequestUrlParam): Promise<T> {
-    try {
-      const response = await requestUrl(options);
-      return response.json as T;
-    } catch (error) {
-      throw this.normalizeError(error);
-    }
+    const response = await requestUrl(options);
+    return response.json as T;
   }
 
   /**

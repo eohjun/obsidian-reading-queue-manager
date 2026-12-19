@@ -1,7 +1,5 @@
 {
   "compilerOptions": {
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
     "inlineSourceMap": true,
     "inlineSources": true,
     "module": "ESNext",
@@ -9,7 +7,7 @@
     "allowJs": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "importHelpers": false,
     "isolatedModules": true,
     "strictPropertyInitialization": false,
@@ -20,10 +18,10 @@
     "outDir": "dist",
     "rootDir": "src",
     "paths": {
-      "@domain/*": ["src/core/domain/*"],
-      "@application/*": ["src/core/application/*"],
-      "@adapters/*": ["src/core/adapters/*"],
-      "@views/*": ["src/views/*"]
+      "@domain/*": ["./src/core/domain/*"],
+      "@application/*": ["./src/core/application/*"],
+      "@adapters/*": ["./src/core/adapters/*"],
+      "@views/*": ["./src/views/*"]
     }
   },
   "include": [

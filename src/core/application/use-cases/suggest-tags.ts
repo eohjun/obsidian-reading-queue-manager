@@ -75,6 +75,7 @@ export class SuggestTagsUseCase {
         .replace('{existingTags}', input.existingTags?.join(', ') || 'None');
 
       const currentSpend = this.costTracker.getCurrentSpend();
+      const config = this.aiService.getFeatureConfig('tag-suggestion');
       const response = await this.aiService.simpleGenerateForFeature(
         'tag-suggestion',
         prompt,
@@ -82,6 +83,7 @@ export class SuggestTagsUseCase {
         { temperature: 0.3, maxTokens: 4096 },  // Reasoning models need more tokens
         currentSpend
       );
+      this.costTracker.trackResponse(config, 'tag-suggestion', response);
 
       if (!response.success) {
         return {
@@ -93,14 +95,6 @@ export class SuggestTagsUseCase {
 
       // Parse response
       const tags = this.parseTagResponse(response.content);
-
-      // Track cost
-      if (response.tokensUsed) {
-        const { provider, model } = this.aiService.getFeatureConfig('tag-suggestion');
-        const inputTokens = Math.floor(response.tokensUsed * 0.7);
-        const outputTokens = response.tokensUsed - inputTokens;
-        this.costTracker.trackUsage(provider, model, inputTokens, outputTokens, 'tag-suggestion');
-      }
 
       // Filter out existing tags and limit
       const limit = input.limit || 5;

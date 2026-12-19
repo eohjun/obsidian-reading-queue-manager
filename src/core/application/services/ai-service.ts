@@ -13,7 +13,7 @@ import type {
   FeatureType,
 } from '../../domain/interfaces/llm-provider';
 import { BudgetExceededError } from '../../domain/errors/ai-errors';
-import { calculateCost, getModelConfigById } from '../../domain/constants/model-configs';
+import { calculateCost } from '../../domain/constants/model-configs';
 
 export class AIService {
   private providers: Map<AIProviderType, ILLMProvider> = new Map();
@@ -126,17 +126,7 @@ export class AIService {
    * Estimate cost for a response
    */
   estimateCost(inputTokens: number, outputTokens: number): number {
-    const modelId = this.getCurrentModel();
-    const modelConfig = getModelConfigById(modelId);
-    if (!modelConfig) return 0;
-
-    return calculateCost(
-      Object.keys(modelConfig).find(
-        (key) => modelConfig.id === modelId
-      ) || '',
-      inputTokens,
-      outputTokens
-    );
+    return calculateCost(this.getCurrentModel(), inputTokens, outputTokens);
   }
 
   /**
@@ -170,16 +160,6 @@ export class AIService {
     const provider = this.providers.get(providerType);
     const apiKey = this.settings.apiKeys[providerType];
 
-    console.log(`[AIService] generateForFeature called:`, {
-      feature,
-      providerType,
-      model,
-      hasProvider: !!provider,
-      hasApiKey: !!apiKey,
-      apiKeyLength: apiKey?.length || 0,
-      registeredProviders: Array.from(this.providers.keys()),
-    });
-
     if (!provider) {
       return { success: false, content: '', error: `Provider ${providerType} not available` };
     }
@@ -203,15 +183,7 @@ export class AIService {
       ...options,
     };
 
-    const response = await provider.generateText(messages, apiKey, mergedOptions);
-    console.log(`[AIService] Provider response:`, {
-      success: response.success,
-      contentLength: response.content?.length || 0,
-      contentPreview: response.content?.substring(0, 200) || '(empty)',
-      error: response.error,
-      tokensUsed: response.tokensUsed,
-    });
-    return response;
+    return provider.generateText(messages, apiKey, mergedOptions);
   }
 
   /**

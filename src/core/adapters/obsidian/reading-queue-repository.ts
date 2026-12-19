@@ -20,7 +20,7 @@ export class ObsidianReadingQueueRepository implements IReadingQueueRepository {
   private items: Map<string, ReadingItem> = new Map();
   private loaded = false;
 
-  constructor(private readonly plugin: Plugin) {}
+  constructor(private readonly plugin: Plugin & { patchData(patch: StoredData): Promise<void> }) {}
 
   async load(): Promise<void> {
     if (this.loaded) return;
@@ -42,16 +42,10 @@ export class ObsidianReadingQueueRepository implements IReadingQueueRepository {
   }
 
   private async persist(): Promise<void> {
-    // Load existing data first to preserve settings and other plugin data
-    const existingData = await this.plugin.loadData() as StoredData | null;
-
-    const data: StoredData = {
-      ...existingData, // Preserve existing data (including settings)
+    await this.plugin.patchData({
       items: Array.from(this.items.values()).map(item => item.toData()),
       version: '0.1.0',
-    };
-
-    await this.plugin.saveData(data);
+    });
   }
 
   async findById(id: string): Promise<ReadingItem | null> {

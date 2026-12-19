@@ -21,6 +21,7 @@ export interface AIProviderResponse {
   success: boolean;
   content: string;
   tokensUsed?: number;
+  usage?: { inputTokens: number; outputTokens: number; totalTokens: number };
   error?: string;
   errorCode?: string;
 }

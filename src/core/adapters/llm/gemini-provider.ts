@@ -57,6 +57,7 @@ export class GeminiProvider extends BaseProvider {
         success: true,
         content: result.text,
         tokensUsed: result.usage.totalTokens,
+        usage: result.usage,
       };
     } catch (error) {
       return this.handleError(error);

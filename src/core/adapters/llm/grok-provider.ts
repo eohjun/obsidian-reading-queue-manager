@@ -11,7 +11,7 @@ import type {
   AIRequestOptions,
   AIProviderResponse,
 } from '../../domain/interfaces/llm-provider';
-import { buildGrokBody, parseGrokResponse } from 'obsidian-llm-shared';
+import { buildGrokBody, parseGrokResponse, getGrokHeaders } from 'obsidian-llm-shared';
 
 export class GrokProvider extends BaseProvider {
   readonly id: AIProviderType = 'grok';
@@ -45,7 +45,7 @@ export class GrokProvider extends BaseProvider {
       const json = await this.makeRequest<Record<string, unknown>>({
         url: `${this.config.endpoint}/chat/completions`,
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        headers: getGrokHeaders(apiKey),
         body: JSON.stringify(body),
       });
 
@@ -58,6 +58,7 @@ export class GrokProvider extends BaseProvider {
         success: true,
         content: result.text,
         tokensUsed: result.usage.totalTokens,
+        usage: result.usage,
       };
     } catch (error) {
       return this.handleError(error);

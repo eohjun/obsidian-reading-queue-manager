@@ -11,7 +11,7 @@ import type {
   AIRequestOptions,
   AIProviderResponse,
 } from '../../domain/interfaces/llm-provider';
-import { buildOpenAIBody, parseOpenAIResponse } from 'obsidian-llm-shared';
+import { buildOpenAIBody, parseOpenAIResponse, getOpenAIHeaders } from 'obsidian-llm-shared';
 
 export class OpenAIProvider extends BaseProvider {
   readonly id: AIProviderType = 'openai';
@@ -45,7 +45,7 @@ export class OpenAIProvider extends BaseProvider {
       const json = await this.makeRequest<Record<string, unknown>>({
         url: `${this.config.endpoint}/chat/completions`,
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        headers: getOpenAIHeaders(apiKey),
         body: JSON.stringify(body),
       });
 
@@ -58,6 +58,7 @@ export class OpenAIProvider extends BaseProvider {
         success: true,
         content: result.text,
         tokensUsed: result.usage.totalTokens,
+        usage: result.usage,
       };
     } catch (error) {
       return this.handleError(error);

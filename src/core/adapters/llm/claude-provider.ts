@@ -12,7 +12,7 @@ import type {
   AIRequestOptions,
   AIProviderResponse,
 } from '../../domain/interfaces/llm-provider';
-import { buildAnthropicBody, parseAnthropicResponse } from 'obsidian-llm-shared';
+import { buildAnthropicBody, parseAnthropicResponse, getAnthropicHeaders } from 'obsidian-llm-shared';
 
 export class ClaudeProvider extends BaseProvider {
   readonly id: AIProviderType = 'claude';
@@ -49,11 +49,7 @@ export class ClaudeProvider extends BaseProvider {
       const json = await this.makeRequest<Record<string, unknown>>({
         url: `${this.config.endpoint}/messages`,
         method: 'POST',
-        headers: {
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'Content-Type': 'application/json',
-        },
+        headers: getAnthropicHeaders(apiKey),
         body: JSON.stringify(body),
       });
 
@@ -66,6 +62,7 @@ export class ClaudeProvider extends BaseProvider {
         success: true,
         content: result.text,
         tokensUsed: result.usage.totalTokens,
+        usage: result.usage,
       };
     } catch (error) {
       return this.handleError(error);

@@ -28,10 +28,23 @@ import {
 } from './views';
 
 export default class ReadingQueuePlugin extends Plugin {
-  settings!: ReadingQueueSettings;
+  declare settings: ReadingQueueSettings;
   repository!: IReadingQueueRepository;
   costTracker!: CostTracker;
   private _repositoryImpl!: ObsidianReadingQueueRepository;
+
+  // Queue and settings share one data file. Serialize the whole read/merge/write.
+  private pendingWrite = Promise.resolve();
+
+  patchData(patch: object): Promise<void> {
+    const write = this.pendingWrite.then(async () => {
+      const current = await this.loadData();
+      await this.saveData({ ...current, ...patch });
+    });
+    // Propagate failure to this caller without blocking later writes.
+    this.pendingWrite = write.catch(() => {});
+    return write;
+  }
 
   async onload(): Promise<void> {
     console.log('Loading Reading Queue Manager plugin');
@@ -185,13 +198,21 @@ export default class ReadingQueuePlugin extends Plugin {
         }
       }
     }
+    for (const config of Object.values(this.settings.ai.featureModels)) {
+      if (!config || !isDeprecatedModel(config.model)) continue;
+      const fallback = getProviderConfig(config.provider)?.defaultModel;
+      if (fallback) {
+        config.model = fallback;
+        changed = true;
+      }
+    }
     if (changed) {
-      await this.saveData(this.settings);
+      await this.patchData(this.settings);
     }
   }
 
   async saveSettings(): Promise<void> {
-    await this.saveData(this.settings);
+    await this.patchData(this.settings);
 
     // Update AI service with new settings
     updateAIServiceSettings(this.settings.ai);

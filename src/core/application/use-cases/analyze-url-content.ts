@@ -104,6 +104,7 @@ export class AnalyzeUrlContentUseCase {
       const prompt = ANALYSIS_PROMPT.replace('{content}', contentForAnalysis);
       const currentSpend = this.costTracker.getCurrentSpend();
 
+      const config = this.aiService.getFeatureConfig('url-analysis');
       const response = await this.aiService.simpleGenerateForFeature(
         'url-analysis',
         prompt,
@@ -111,6 +112,7 @@ export class AnalyzeUrlContentUseCase {
         { temperature: 0.3, maxTokens: 8192 },  // Reasoning models need more tokens
         currentSpend
       );
+      this.costTracker.trackResponse(config, 'url-analysis', response);
 
       if (!response.success) {
         emitter.emit('analysis:failed', { itemId: input.itemId, error: response.error || 'Unknown error' });
@@ -130,17 +132,8 @@ export class AnalyzeUrlContentUseCase {
         };
       }
 
-      // 6. Track cost
-      if (response.tokensUsed) {
-        const { provider: providerType, model } = this.aiService.getFeatureConfig('url-analysis');
-        // Approximate input/output token split
-        const inputTokens = Math.floor(response.tokensUsed * 0.7);
-        const outputTokens = response.tokensUsed - inputTokens;
-        this.costTracker.trackUsage(providerType, model, inputTokens, outputTokens, 'url-analysis');
-      }
-
-      // 7. Create ContentAnalysis entity
-      const { provider: providerType, model } = this.aiService.getFeatureConfig('url-analysis');
+      // 6. Create ContentAnalysis entity
+      const { provider: providerType, model } = config;
       const analysis = ContentAnalysis.create({
         itemId: input.itemId,
         title: analysisResult.title || parsed.title,

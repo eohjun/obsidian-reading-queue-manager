@@ -98,6 +98,7 @@ export class SuggestNoteTopicsUseCase {
         .replace('{userNotes}', input.userNotes || 'None');
 
       const currentSpend = this.costTracker.getCurrentSpend();
+      const config = this.aiService.getFeatureConfig('insight-extraction');
       const response = await this.aiService.simpleGenerateForFeature(
         'insight-extraction',
         prompt,
@@ -105,6 +106,7 @@ export class SuggestNoteTopicsUseCase {
         { temperature: 0.5, maxTokens: 8192 },  // Reasoning models (GPT-5.x, o1, o3) need more tokens for internal reasoning
         currentSpend
       );
+      this.costTracker.trackResponse(config, 'insight-extraction', response);
 
       if (!response.success) {
         return {
@@ -116,14 +118,6 @@ export class SuggestNoteTopicsUseCase {
 
       // Parse response
       const parseResult = this.parseTopicsResponse(response.content);
-
-      // Track cost
-      if (response.tokensUsed) {
-        const { provider, model } = this.aiService.getFeatureConfig('insight-extraction');
-        const inputTokens = Math.floor(response.tokensUsed * 0.7);
-        const outputTokens = response.tokensUsed - inputTokens;
-        this.costTracker.trackUsage(provider, model, inputTokens, outputTokens, 'insight-extraction');
-      }
 
       if (parseResult.error) {
         return {
