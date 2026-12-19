@@ -13,6 +13,8 @@ import {
   MODEL_CONFIGS as SHARED_MODEL_CONFIGS,
   getModelsByProvider as sharedGetModelsByProvider,
   getModelConfig,
+  migrateModelId,
+  migrateModelSelection,
   calculateCost as sharedCalculateCost,
 } from 'obsidian-llm-shared';
 
@@ -68,17 +70,26 @@ export const AI_PROVIDERS = SHARED_AI_PROVIDERS;
 
 // ── Default models per feature (plugin-specific) ─────────────────────
 
+const nonReasoningGrok = 'grok-4-1-fast-non-reasoning';
+export const DEFAULT_GROK = migrateModelSelection('grok', nonReasoningGrok);
+
 export const DEFAULT_MODELS = {
   claude: AI_PROVIDERS.claude.defaultModel,
   gemini: AI_PROVIDERS.gemini.defaultModel,
   openai: AI_PROVIDERS.openai.defaultModel,
-  grok: AI_PROVIDERS.grok.defaultModel,
+  grok: DEFAULT_GROK.model,
 };
 
 export const FEATURE_DEFAULT_MODELS: Record<FeatureType, Record<SharedAIProviderType, string>> = {
-  'url-analysis': { ...DEFAULT_MODELS },
-  'tag-suggestion': { ...DEFAULT_MODELS },
-  'insight-extraction': { ...DEFAULT_MODELS },
+  // These string-only presets need the alias so the shared builder retains effort.
+  'url-analysis': { ...DEFAULT_MODELS, grok: nonReasoningGrok },
+  'tag-suggestion': { ...DEFAULT_MODELS, grok: nonReasoningGrok },
+  'insight-extraction': {
+    ...DEFAULT_MODELS,
+    claude: migrateModelId('claude', 'claude-sonnet-4-6'),
+    openai: migrateModelId('openai', 'gpt-5.4-mini'),
+    grok: AI_PROVIDERS.grok.defaultModel,
+  },
 };
 
 // ── Helper functions ─────────────────────────────────────────────────

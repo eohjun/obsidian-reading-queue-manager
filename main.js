@@ -1243,16 +1243,24 @@ var MODEL_CONFIGS2 = Object.fromEntries(
   Object.entries(MODEL_CONFIGS).map(([key, cfg]) => [key, extendModelConfig(cfg)])
 );
 var AI_PROVIDERS2 = AI_PROVIDERS;
+var nonReasoningGrok = "grok-4-1-fast-non-reasoning";
+var DEFAULT_GROK = migrateModelSelection("grok", nonReasoningGrok);
 var DEFAULT_MODELS = {
   claude: AI_PROVIDERS2.claude.defaultModel,
   gemini: AI_PROVIDERS2.gemini.defaultModel,
   openai: AI_PROVIDERS2.openai.defaultModel,
-  grok: AI_PROVIDERS2.grok.defaultModel
+  grok: DEFAULT_GROK.model
 };
 var FEATURE_DEFAULT_MODELS = {
-  "url-analysis": { ...DEFAULT_MODELS },
-  "tag-suggestion": { ...DEFAULT_MODELS },
-  "insight-extraction": { ...DEFAULT_MODELS }
+  // These string-only presets need the alias so the shared builder retains effort.
+  "url-analysis": { ...DEFAULT_MODELS, grok: nonReasoningGrok },
+  "tag-suggestion": { ...DEFAULT_MODELS, grok: nonReasoningGrok },
+  "insight-extraction": {
+    ...DEFAULT_MODELS,
+    claude: migrateModelId("claude", "claude-sonnet-4-6"),
+    openai: migrateModelId("openai", "gpt-5.4-mini"),
+    grok: AI_PROVIDERS2.grok.defaultModel
+  }
 };
 function getModelsByProvider2(provider) {
   return getModelsByProvider(provider).map(extendModelConfig);
@@ -3526,6 +3534,7 @@ var DEFAULT_AI_SETTINGS = {
   provider: "claude",
   apiKeys: {},
   models: { ...DEFAULT_MODELS },
+  grokReasoningEffort: DEFAULT_GROK.reasoningEffort,
   featureModels: {},
   defaultLanguage: "en",
   budgetLimit: 5,
@@ -3821,7 +3830,7 @@ var ReadingQueuePlugin = class extends import_obsidian7.Plugin {
     console.log("AI services initialized");
   }
   async loadSettings() {
-    var _a, _b, _c;
+    var _a, _b, _c, _d, _e, _f;
     const loaded = await this.loadData();
     this.priorUsage = loaded == null ? void 0 : loaded.monthlyUsage;
     if ((loaded == null ? void 0 : loaded.ai) && migrateModels(loaded.ai)) await this.patchData({ ai: loaded.ai });
@@ -3835,6 +3844,12 @@ var ReadingQueuePlugin = class extends import_obsidian7.Plugin {
         featureModels: { ...(_c = loaded == null ? void 0 : loaded.ai) == null ? void 0 : _c.featureModels }
       }
     };
+    if ((_f = (_e = (_d = loaded == null ? void 0 : loaded.ai) == null ? void 0 : _d.models) == null ? void 0 : _e.grok) == null ? void 0 : _f.trim()) {
+      this.settings.ai.grokReasoningEffort = loaded.ai.grokReasoningEffort;
+    } else {
+      this.settings.ai.models.grok = DEFAULT_SETTINGS.ai.models.grok;
+      this.settings.ai.grokReasoningEffort = DEFAULT_SETTINGS.ai.grokReasoningEffort;
+    }
     if (loaded) {
       if (loaded.defaultPriority !== void 0) this.settings.defaultPriority = loaded.defaultPriority;
       if (loaded.staleDaysThreshold !== void 0) this.settings.staleDaysThreshold = loaded.staleDaysThreshold;

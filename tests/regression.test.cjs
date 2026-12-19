@@ -156,3 +156,60 @@ test('custom model remains selectable and unknown cost is not reported as free',
   await plugin.saveSettings();
   assert.equal((await plugin.loadData()).ai.budgetLimit, 0);
 });
+
+test('Grok defaults to no reasoning without changing explicit choices on restart', async () => {
+  const { getDefaultModelForFeature } = load('src/core/domain/constants/model-configs.ts');
+  const { buildGrokBody } = await import('obsidian-llm-shared');
+  const features = ['url-analysis', 'tag-suggestion'];
+  for (const feature of features) {
+    const body = buildGrokBody([], getDefaultModelForFeature(feature, 'grok'), {});
+    assert.equal(body.model, 'grok-4.3');
+    assert.equal(body.reasoning_effort, 'none');
+  }
+  for (const [models, effort] of [
+    [undefined, 'none'], [{ grok: ' ' }, 'none'],
+    [{ grok: 'grok-4.3' }, undefined], [{ grok: 'grok-4-1-fast' }, undefined],
+  ]) {
+    const requests = [];
+    const plugin = pluginWithData({ ai: { provider: 'grok', apiKeys: { grok: 'fixture' }, models } }, async req => {
+      requests.push(JSON.parse(req.body));
+      return { json: { choices: [{ message: { content: 'ok' } }] } };
+    });
+    await plugin.loadSettings();
+    await plugin.saveSettings();
+    await plugin.loadSettings();
+    plugin.initializeAIServices();
+    for (const feature of features) {
+      const result = await plugin.getAIService().simpleGenerateForFeature(feature, 'test');
+      assert.equal(result.success, true);
+      const body = requests.pop();
+      assert.equal(body.model, 'grok-4.3');
+      assert.equal(body.reasoning_effort, effort);
+    }
+  }
+});
+
+test('insights use the global choice unless a feature model was saved', async () => {
+  const { getDefaultModelForFeature } = load('src/core/domain/constants/model-configs.ts');
+  const feature = 'insight-extraction';
+  for (const [provider, previous, successor] of [
+    ['claude', 'claude-sonnet-4-6', 'claude-sonnet-5-5'],
+    ['openai', 'gpt-5.4-mini', 'gpt-6.1-terra'],
+  ]) {
+    assert.equal(getDefaultModelForFeature(feature, provider), successor);
+    for (const [model, expected] of [[undefined, 'custom-global'], [previous, successor], ['custom-feature', 'custom-feature']]) {
+      const requests = [];
+      const plugin = pluginWithData({ ai: {
+        provider, apiKeys: { [provider]: 'fixture' }, models: { [provider]: 'custom-global' },
+        budgetLimit: 0, featureModels: model ? { [feature]: { provider, model } } : {},
+      } }, async req => {
+        requests.push(JSON.parse(req.body).model);
+        return { json: { content: [{ type: 'text', text: 'ok' }], choices: [{ message: { content: 'ok' } }] } };
+      });
+      await plugin.loadSettings();
+      plugin.initializeAIServices();
+      assert.equal((await plugin.getAIService().simpleGenerateForFeature(feature, 'test')).success, true);
+      assert.deepEqual(requests, [expected]);
+    }
+  }
+});

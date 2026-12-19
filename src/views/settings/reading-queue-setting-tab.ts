@@ -1,7 +1,7 @@
 import { PluginSettingTab, Setting, Notice, TFolder } from 'obsidian';
 import { PriorityLevelType } from '../../core/domain/value-objects/priority-level';
 import type { AIProviderType, AISettings } from '../../core/domain/interfaces/llm-provider';
-import { DEFAULT_MODELS, AI_PROVIDERS, getModelsByProvider } from '../../core/domain/constants/model-configs';
+import { DEFAULT_GROK, DEFAULT_MODELS, AI_PROVIDERS, getModelsByProvider } from '../../core/domain/constants/model-configs';
 import { getAIService } from '../../core/application/services/ai-service';
 import type ReadingQueuePlugin from '../../main';
 
@@ -20,6 +20,7 @@ export const DEFAULT_AI_SETTINGS: AISettings = {
   provider: 'claude',
   apiKeys: {},
   models: { ...DEFAULT_MODELS },
+  grokReasoningEffort: DEFAULT_GROK.reasoningEffort,
   featureModels: {},
   defaultLanguage: 'en',
   budgetLimit: 5.0,

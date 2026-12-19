@@ -155,6 +155,14 @@ export default class ReadingQueuePlugin extends Plugin {
       },
     };
 
+    // An explicit Grok selection without effort must stay that way after restart.
+    if (loaded?.ai?.models?.grok?.trim()) {
+      this.settings.ai.grokReasoningEffort = loaded.ai.grokReasoningEffort;
+    } else {
+      this.settings.ai.models.grok = DEFAULT_SETTINGS.ai.models.grok;
+      this.settings.ai.grokReasoningEffort = DEFAULT_SETTINGS.ai.grokReasoningEffort;
+    }
+
     if (loaded) {
       // Merge top-level primitive values
       if (loaded.defaultPriority !== undefined) this.settings.defaultPriority = loaded.defaultPriority;
