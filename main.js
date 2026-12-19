@@ -33,7 +33,7 @@ var AI_PROVIDERS = {
     name: "Claude",
     displayName: "Anthropic Claude",
     endpoint: "https://api.anthropic.com/v1",
-    defaultModel: "claude-haiku-4-5",
+    defaultModel: "claude-haiku-5-5",
     apiKeyPrefix: "sk-ant-"
   },
   openai: {
@@ -41,7 +41,7 @@ var AI_PROVIDERS = {
     name: "OpenAI",
     displayName: "OpenAI GPT",
     endpoint: "https://api.openai.com/v1",
-    defaultModel: "gpt-5.4-nano",
+    defaultModel: "gpt-6-luna",
     apiKeyPrefix: "sk-"
   },
   gemini: {
@@ -49,197 +49,157 @@ var AI_PROVIDERS = {
     name: "Gemini",
     displayName: "Google Gemini",
     endpoint: "https://generativelanguage.googleapis.com/v1beta",
-    defaultModel: "gemini-3.1-flash-lite",
-    apiKeyPrefix: "AIza"
+    defaultModel: "gemini-3.5-flash-lite"
   },
   grok: {
     id: "grok",
     name: "Grok",
     displayName: "xAI Grok",
-    endpoint: "https://api.x.ai/v1",
-    defaultModel: "grok-4-1-fast"
+    endpoint: "https://api.grok.com/v1",
+    defaultModel: "grok-4.3"
   }
 };
 var MODEL_CONFIGS = {
-  // ── OpenAI ── GPT-5 series: reasoning via `reasoning.effort` param
-  // Uses max_completion_tokens. Temperature forbidden when reasoning.effort != 'none'.
-  // >272K input tokens: 2x input, 1.5x output pricing.
-  // GPT-5.5 (Apr 24 2026): new flagship. mini/nano not yet available — flagship-only.
-  "gpt-5.5": {
-    id: "gpt-5.5",
-    displayName: "GPT-5.5",
+  "gpt-6.3-astra": {
+    id: "gpt-6.3-astra",
+    displayName: "GPT-6.3 Astra",
     provider: "openai",
     contextWindow: 105e4,
+    maxInputTokens: 922e3,
+    maxOutputTokens: 128e3,
     defaultCompletionTokens: 16384,
     isReasoning: true,
-    inputCostPer1M: 5,
-    outputCostPer1M: 30
+    inputCostPer1M: 8,
+    outputCostPer1M: 40
   },
-  "gpt-5.5-pro": {
-    id: "gpt-5.5-pro",
-    displayName: "GPT-5.5 Pro",
+  "gpt-6.2-sol": {
+    id: "gpt-6.2-sol",
+    displayName: "GPT-6.2 Sol",
     provider: "openai",
     contextWindow: 105e4,
+    maxInputTokens: 922e3,
+    maxOutputTokens: 128e3,
     defaultCompletionTokens: 16384,
-    isReasoning: true,
-    inputCostPer1M: 30,
-    outputCostPer1M: 180
-  },
-  "gpt-5.4": {
-    id: "gpt-5.4",
-    displayName: "GPT-5.4",
-    provider: "openai",
-    contextWindow: 105e4,
-    defaultCompletionTokens: 16384,
-    isReasoning: true,
-    inputCostPer1M: 2.5,
-    outputCostPer1M: 15
-  },
-  "gpt-5.4-pro": {
-    id: "gpt-5.4-pro",
-    displayName: "GPT-5.4 Pro",
-    provider: "openai",
-    contextWindow: 105e4,
-    defaultCompletionTokens: 16384,
-    isReasoning: true,
-    inputCostPer1M: 30,
-    outputCostPer1M: 180
-  },
-  "gpt-5.4-mini": {
-    id: "gpt-5.4-mini",
-    displayName: "GPT-5.4 Mini",
-    provider: "openai",
-    contextWindow: 4e5,
-    defaultCompletionTokens: 8192,
-    isReasoning: true,
-    inputCostPer1M: 0.75,
-    outputCostPer1M: 4.5
-  },
-  "gpt-5.4-nano": {
-    id: "gpt-5.4-nano",
-    displayName: "GPT-5.4 Nano",
-    provider: "openai",
-    contextWindow: 4e5,
-    defaultCompletionTokens: 8192,
-    isReasoning: true,
-    inputCostPer1M: 0.2,
-    outputCostPer1M: 1.25
-  },
-  // ── Gemini ── thinking via `thinking_level` (LOW/MEDIUM/HIGH), separate budget
-  // ⚠️ Default maxOutputTokens is only 8,192 — set explicitly for full 65K!
-  // >200K input tokens on 3.1-pro: 2x input, 1.5x output pricing.
-  "gemini-3.1-pro-preview": {
-    id: "gemini-3.1-pro-preview",
-    displayName: "Gemini 3.1 Pro",
-    provider: "gemini",
-    contextWindow: 1048576,
-    defaultCompletionTokens: 4096,
     isReasoning: true,
     inputCostPer1M: 2,
-    outputCostPer1M: 12
-  },
-  "gemini-3.1-flash-lite": {
-    id: "gemini-3.1-flash-lite",
-    displayName: "Gemini 3.1 Flash-Lite",
-    provider: "gemini",
-    contextWindow: 1e6,
-    defaultCompletionTokens: 4096,
-    isReasoning: true,
-    inputCostPer1M: 0.25,
-    outputCostPer1M: 1.5
-  },
-  "gemini-2.5-pro": {
-    id: "gemini-2.5-pro",
-    displayName: "Gemini 2.5 Pro",
-    provider: "gemini",
-    contextWindow: 1048576,
-    defaultCompletionTokens: 4096,
-    isReasoning: true,
-    inputCostPer1M: 1.25,
     outputCostPer1M: 10
   },
-  "gemini-2.5-flash": {
-    id: "gemini-2.5-flash",
-    displayName: "Gemini 2.5 Flash",
+  "gpt-6.1-terra": {
+    id: "gpt-6.1-terra",
+    displayName: "GPT-6.1 Terra",
+    provider: "openai",
+    contextWindow: 105e4,
+    maxInputTokens: 922e3,
+    maxOutputTokens: 128e3,
+    defaultCompletionTokens: 8192,
+    isReasoning: true,
+    inputCostPer1M: 1,
+    outputCostPer1M: 5
+  },
+  "gpt-6-luna": {
+    id: "gpt-6-luna",
+    displayName: "GPT-6 Luna",
+    provider: "openai",
+    contextWindow: 105e4,
+    maxInputTokens: 922e3,
+    maxOutputTokens: 128e3,
+    defaultCompletionTokens: 8192,
+    isReasoning: true,
+    inputCostPer1M: 0.1,
+    outputCostPer1M: 0.5
+  },
+  "claude-opus-5-5": {
+    id: "claude-opus-5-5",
+    displayName: "Claude Opus 5.5",
+    provider: "claude",
+    contextWindow: 1e6,
+    maxOutputTokens: 128e3,
+    defaultCompletionTokens: 8192,
+    isReasoning: true,
+    thinkingMode: "adaptive",
+    inputCostPer1M: 4,
+    outputCostPer1M: 20
+  },
+  "claude-sonnet-5-5": {
+    id: "claude-sonnet-5-5",
+    displayName: "Claude Sonnet 5.5",
+    provider: "claude",
+    contextWindow: 1e6,
+    maxOutputTokens: 128e3,
+    defaultCompletionTokens: 8192,
+    isReasoning: true,
+    thinkingMode: "adaptive",
+    inputCostPer1M: 2,
+    outputCostPer1M: 10
+  },
+  "claude-haiku-5-5": {
+    id: "claude-haiku-5-5",
+    displayName: "Claude Haiku 5.5",
+    provider: "claude",
+    contextWindow: 1e6,
+    maxOutputTokens: 128e3,
+    defaultCompletionTokens: 4096,
+    isReasoning: true,
+    thinkingMode: "adaptive",
+    inputCostPer1M: 0.1,
+    outputCostPer1M: 0.5
+  },
+  "gemini-4-carbon": {
+    id: "gemini-4-carbon",
+    displayName: "Gemini Carbon",
     provider: "gemini",
     contextWindow: 1048576,
+    maxOutputTokens: 32768,
+    defaultCompletionTokens: 32768,
+    isReasoning: true,
+    inputCostPer1M: 4,
+    outputCostPer1M: 20
+  },
+  "gemini-4-neon": {
+    id: "gemini-4-neon",
+    displayName: "Gemini Neon",
+    provider: "gemini",
+    contextWindow: 1048576,
+    maxOutputTokens: 65536,
+    defaultCompletionTokens: 8192,
+    isReasoning: true,
+    inputCostPer1M: 3,
+    outputCostPer1M: 15
+  },
+  "gemini-helium": {
+    id: "gemini-helium",
+    displayName: "Gemini Helium",
+    provider: "gemini",
+    contextWindow: 1048576,
+    maxOutputTokens: 65536,
+    defaultCompletionTokens: 8192,
+    isReasoning: true,
+    inputCostPer1M: 1.5,
+    outputCostPer1M: 7.5
+  },
+  "gemini-3.5-flash-lite": {
+    id: "gemini-3.5-flash-lite",
+    displayName: "Gemini 3.5 Flash-Lite",
+    provider: "gemini",
+    contextWindow: 1048576,
+    maxInputTokens: 1048576,
+    maxOutputTokens: 65536,
     defaultCompletionTokens: 4096,
     isReasoning: true,
     inputCostPer1M: 0.3,
     outputCostPer1M: 2.5
   },
-  // gemini-2.0-flash removed in v1.4.0 (upstream retirement 2026-06-01).
-  // gemini-3.1-flash-lite-preview removed in v1.4.0 (upstream shutdown 2026-05-25;
-  //   GA model gemini-3.1-flash-lite replaces it 1:1 — same pricing, same context).
-  // Both ids are caught by isDeprecatedModel(strict=true default) → migration to defaultModel.
-  // ── Anthropic ── extended thinking opt-in via `thinking` parameter
-  // Opus 4.7 (Apr 16 2026): Adaptive ONLY (Extended unsupported, breaking vs 4.6).
-  // Opus 4.6 (Feb 5 2026): Adaptive recommended; manual ('enabled' + budget_tokens) deprecated.
-  // Sonnet 4.6 / Haiku 4.5: 'enabled' with budget_tokens.
-  "claude-opus-4-7": {
-    id: "claude-opus-4-7",
-    displayName: "Claude Opus 4.7",
-    provider: "claude",
-    contextWindow: 1e6,
-    defaultCompletionTokens: 8192,
-    isReasoning: false,
-    inputCostPer1M: 5,
-    outputCostPer1M: 25,
-    thinkingMode: "adaptive"
+  // Grok documents a default visible output budget, not a separate hard cap.
+  "grok-4.7": {
+    id: "grok-4.7",
+    displayName: "Grok 4.7",
+    provider: "grok",
+    contextWindow: 5e5,
+    defaultCompletionTokens: 4096,
+    isReasoning: true,
+    inputCostPer1M: 2,
+    outputCostPer1M: 6
   },
-  "claude-opus-4-6": {
-    id: "claude-opus-4-6",
-    displayName: "Claude Opus 4.6",
-    provider: "claude",
-    contextWindow: 1e6,
-    defaultCompletionTokens: 2048,
-    isReasoning: false,
-    inputCostPer1M: 5,
-    outputCostPer1M: 25,
-    thinkingMode: "adaptive"
-  },
-  "claude-sonnet-4-6": {
-    id: "claude-sonnet-4-6",
-    displayName: "Claude Sonnet 4.6",
-    provider: "claude",
-    contextWindow: 1e6,
-    defaultCompletionTokens: 2048,
-    isReasoning: false,
-    inputCostPer1M: 3,
-    outputCostPer1M: 15,
-    thinkingMode: "enabled",
-    thinkingBudget: 1024
-  },
-  "claude-haiku-4-5": {
-    id: "claude-haiku-4-5",
-    displayName: "Claude Haiku 4.5",
-    provider: "claude",
-    contextWindow: 2e5,
-    defaultCompletionTokens: 500,
-    isReasoning: false,
-    inputCostPer1M: 1,
-    outputCostPer1M: 5,
-    thinkingMode: "enabled",
-    thinkingBudget: 1024
-  },
-  // Date-pinned alias (backwards compatibility)
-  "claude-haiku-4-5-20251001": {
-    id: "claude-haiku-4-5-20251001",
-    displayName: "Claude Haiku 4.5",
-    provider: "claude",
-    contextWindow: 2e5,
-    defaultCompletionTokens: 500,
-    isReasoning: false,
-    inputCostPer1M: 1,
-    outputCostPer1M: 5,
-    thinkingMode: "enabled",
-    thinkingBudget: 1024
-  },
-  // ── Grok (xAI) ──
-  // grok-4.3 (Apr 30 2026): xAI-recommended default. Always-on reasoning, 1M context.
-  //   Tiered pricing above 200k tokens (lib uses base rate).
-  // grok-4: premium, always-on reasoning. Do NOT send reasoning_effort (causes error).
-  // grok-4-1-fast: budget, 2M context (industry largest).
   "grok-4.3": {
     id: "grok-4.3",
     displayName: "Grok 4.3",
@@ -249,166 +209,177 @@ var MODEL_CONFIGS = {
     isReasoning: true,
     inputCostPer1M: 1.25,
     outputCostPer1M: 2.5
-  },
-  "grok-4": {
-    id: "grok-4",
-    displayName: "Grok 4",
-    provider: "grok",
-    contextWindow: 256e3,
-    defaultCompletionTokens: 4096,
-    isReasoning: true,
-    inputCostPer1M: 3,
-    outputCostPer1M: 15
-  },
-  "grok-4-1-fast": {
-    id: "grok-4-1-fast",
-    displayName: "Grok 4.1 Fast",
-    provider: "grok",
-    contextWindow: 2e6,
-    defaultCompletionTokens: 4096,
-    isReasoning: true,
-    inputCostPer1M: 0.2,
-    outputCostPer1M: 0.5
-  },
-  "grok-4-1-fast-non-reasoning": {
-    id: "grok-4-1-fast-non-reasoning",
-    displayName: "Grok 4.1 Fast (Non-Reasoning)",
-    provider: "grok",
-    contextWindow: 2e6,
-    defaultCompletionTokens: 4096,
-    isReasoning: false,
-    inputCostPer1M: 0.2,
-    outputCostPer1M: 0.5
   }
 };
-var PROVIDER_ALIASES = {
-  anthropic: "claude"
-};
+var replacements = /* @__PURE__ */ new Map([
+  ["gpt-5.5-pro", "gpt-6.3-astra"],
+  ["gpt-5.4-pro", "gpt-6.3-astra"],
+  ["gpt-5.5", "gpt-6.3-astra"],
+  ["gpt-5.4", "gpt-6.2-sol"],
+  ["gpt-5.4-mini", "gpt-6.1-terra"],
+  ["gpt-5-mini", "gpt-6.1-terra"],
+  ["gpt-5.4-nano", "gpt-6-luna"],
+  ["gpt-5-nano", "gpt-6-luna"],
+  ["claude-opus-4-7", "claude-opus-5-5"],
+  ["claude-opus-4-6", "claude-opus-5-5"],
+  ["claude-sonnet-4-6", "claude-sonnet-5-5"],
+  // AI Canvas Architect 97fc56b5, AnthropicProvider.DEFAULT_MODEL.
+  ["claude-sonnet-4-20250514", "claude-sonnet-5-5"],
+  ["claude-haiku-4-5", "claude-haiku-5-5"],
+  ["claude-haiku-4-5-20251001", "claude-haiku-5-5"],
+  ["gemini-3.1-pro-preview", "gemini-4-carbon"],
+  ["gemini-2.5-pro", "gemini-helium"],
+  ["gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"],
+  ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"],
+  ["gemini-2.5-flash", "gemini-3.5-flash-lite"],
+  ["gemini-2.0-flash", "gemini-3.5-flash-lite"],
+  ["grok-4", "grok-4.7"],
+  ["grok-4-1-fast", "grok-4.3"],
+  ["grok-4-1-fast-non-reasoning", "grok-4.3"]
+]);
 function resolveProvider(provider) {
-  var _a;
-  return (_a = PROVIDER_ALIASES[provider]) != null ? _a : provider;
+  if (provider === "anthropic")
+    return "claude";
+  if (provider === "xai")
+    return "grok";
+  return provider;
+}
+function getModelsByProvider(provider) {
+  const resolved = resolveProvider(provider);
+  return Object.values(MODEL_CONFIGS).filter((m) => m.provider === resolved);
 }
 function getModelConfig(modelId) {
-  return MODEL_CONFIGS[modelId];
+  return Object.prototype.hasOwnProperty.call(MODEL_CONFIGS, modelId) ? MODEL_CONFIGS[modelId] : void 0;
 }
-function getProviderConfig(provider) {
-  const resolved = resolveProvider(provider);
-  return AI_PROVIDERS[resolved];
+function migrateModelId(provider, savedId) {
+  var _a;
+  const target = replacements.get(savedId);
+  return target && ((_a = getModelConfig(target)) == null ? void 0 : _a.provider) === resolveProvider(provider) ? target : savedId;
 }
-function isDeprecatedModel(modelId, strict = true) {
-  const config = getModelConfig(modelId);
-  if (!config)
-    return strict;
-  return config.deprecated === true;
+function migrateModelSelection(provider, savedId) {
+  const model = migrateModelId(provider, savedId);
+  if (model === "grok-4.3" && savedId !== model && savedId.endsWith("-non-reasoning")) {
+    return { model, reasoningEffort: "none" };
+  }
+  return { model };
 }
 function isReasoningModel(modelId) {
   const config = getModelConfig(modelId);
   if (config)
     return config.isReasoning;
-  return modelId.startsWith("gpt-5") || modelId.startsWith("o1") || modelId.startsWith("o3") || modelId.startsWith("o4");
+  return /^(gpt-[56]|o1|o3|o4)/.test(modelId);
 }
 function getEffectiveMaxTokens(modelId, requestedTokens) {
+  var _a;
+  if (!Number.isSafeInteger(requestedTokens) || requestedTokens < 1) {
+    throw new RangeError("maxTokens must be a positive integer");
+  }
   const config = getModelConfig(modelId);
-  if (!config) {
-    if (isReasoningModel(modelId)) {
-      return Math.max(requestedTokens, 8192);
-    }
-    return requestedTokens;
-  }
-  if (config.thinkingMode) {
-    const minRequired = config.thinkingBudget ? config.thinkingBudget + 1 : config.defaultCompletionTokens;
-    return Math.max(requestedTokens, minRequired);
-  }
-  if (!config.isReasoning)
-    return requestedTokens;
-  return Math.max(requestedTokens, config.defaultCompletionTokens);
+  if (!config)
+    return isReasoningModel(modelId) ? Math.max(requestedTokens, 8192) : requestedTokens;
+  const floor = config.isReasoning ? config.defaultCompletionTokens : 1;
+  return Math.min((_a = config.maxOutputTokens) != null ? _a : config.contextWindow, Math.max(floor, requestedTokens));
 }
 function getThinkingConfig(modelId) {
   var _a;
   const config = getModelConfig(modelId);
   if (!(config == null ? void 0 : config.thinkingMode))
     return void 0;
-  if (config.thinkingMode === "adaptive") {
+  if (config.thinkingMode === "adaptive")
     return { type: "adaptive" };
-  }
   return { type: "enabled", budget_tokens: (_a = config.thinkingBudget) != null ? _a : 1024 };
 }
 function calculateCost(modelId, inputTokens, outputTokens) {
-  const config = getModelConfig(modelId);
+  var _a;
+  const config = getModelConfig((_a = replacements.get(modelId)) != null ? _a : modelId);
   if (!config)
     return 0;
-  return inputTokens / 1e6 * config.inputCostPer1M + outputTokens / 1e6 * config.outputCostPer1M;
+  let input = config.inputCostPer1M;
+  let output = config.outputCostPer1M;
+  if (config.provider === "openai" && inputTokens > 272e3) {
+    input *= 2;
+    output *= 1.5;
+  } else if (config.id === "claude-haiku-5-5" && inputTokens > 1e5) {
+    input *= 5;
+    output *= 5;
+  } else if (config.provider === "grok" && inputTokens >= 2e5) {
+    input *= 2;
+    output *= 2;
+  }
+  return (inputTokens * input + outputTokens * output) / 1e6;
+}
+
+// node_modules/obsidian-llm-shared/dist/providers/response.js
+function record(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function blocks(value) {
+  return Array.isArray(value) ? value.map(record) : [];
+}
+function count(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
+}
+function completion(data, text, inputTokens, outputTokens, total, failure) {
+  var _a;
+  const message = record(data.error).message;
+  const error = data.error || data.type === "error" ? typeof message === "string" && message || "API error" : failure || (typeof text !== "string" || !text.trim() ? "No text in response" : void 0);
+  const model = (_a = data.model) != null ? _a : data.modelVersion;
+  return {
+    success: !error,
+    text: !error && typeof text === "string" ? text : "",
+    model: typeof model === "string" ? model : "",
+    usage: { inputTokens, outputTokens, totalTokens: count(total) || inputTokens + outputTokens },
+    ...error ? { error } : {}
+  };
 }
 
 // node_modules/obsidian-llm-shared/dist/providers/openai.js
 function buildOpenAIBody(messages, model, opts = {}) {
   var _a, _b;
-  const reasoning = isReasoningModel(model);
+  model = migrateModelId("openai", model);
   const tokens = getEffectiveMaxTokens(model, (_a = opts.maxTokens) != null ? _a : 4096);
-  const isGPT5 = model.startsWith("gpt-5");
   const body = {
     model,
     messages: messages.map((m) => ({ role: m.role, content: m.content }))
   };
-  if (isGPT5) {
+  if (isReasoningModel(model)) {
     body.max_completion_tokens = tokens;
-    const effort = (_b = opts.reasoningEffort) != null ? _b : "none";
-    if (effort !== "none") {
-      body.reasoning = { effort };
+    const optional = model === "gpt-6-luna" || model === "gpt-6.1-terra";
+    const effort = (_b = opts.reasoningEffort) != null ? _b : optional ? "none" : void 0;
+    if (effort && (optional || effort !== "none") && /^gpt-[56]/.test(model)) {
+      body.reasoning_effort = effort;
     }
-    if (effort === "none" && opts.temperature !== void 0) {
-      body.temperature = opts.temperature;
-    }
-  } else if (reasoning) {
-    body.max_completion_tokens = tokens;
   } else {
     body.max_tokens = tokens;
-    if (opts.temperature !== void 0) {
+    if (opts.temperature !== void 0)
       body.temperature = opts.temperature;
-    }
   }
   return body;
 }
 function parseOpenAIResponse(json) {
-  var _a;
-  const fail = (error) => ({
-    success: false,
-    text: "",
-    model: "",
-    usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    error
-  });
-  if (!json || typeof json !== "object") {
-    return fail("Invalid response: not an object");
-  }
-  const data = json;
-  if (data.error) {
-    const err = data.error;
-    return fail(typeof err.message === "string" ? err.message : "API error");
-  }
-  const choices = data.choices;
-  const message = (_a = choices == null ? void 0 : choices[0]) == null ? void 0 : _a.message;
-  const text = typeof (message == null ? void 0 : message.content) === "string" ? message.content : "";
-  const model = typeof data.model === "string" ? data.model : "";
-  const usage = data.usage;
-  const inputTokens = typeof (usage == null ? void 0 : usage.prompt_tokens) === "number" ? usage.prompt_tokens : 0;
-  const outputTokens = typeof (usage == null ? void 0 : usage.completion_tokens) === "number" ? usage.completion_tokens : 0;
-  const totalTokens = typeof (usage == null ? void 0 : usage.total_tokens) === "number" ? usage.total_tokens : inputTokens + outputTokens;
-  return {
-    success: true,
-    text,
-    model,
-    usage: { inputTokens, outputTokens, totalTokens }
-  };
+  const data = record(json);
+  const choice = blocks(data.choices)[0];
+  const message = record(choice == null ? void 0 : choice.message);
+  const finish = choice == null ? void 0 : choice.finish_reason;
+  const failure = message.refusal ? "Model refused request" : finish !== void 0 && finish !== "stop" ? "Incomplete completion: " + finish : void 0;
+  const usage = record(data.usage);
+  return completion(data, message.content, count(usage.prompt_tokens), count(usage.completion_tokens), usage.total_tokens, failure);
+}
+function getOpenAIHeaders(apiKey) {
+  return { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" };
 }
 
 // node_modules/obsidian-llm-shared/dist/providers/anthropic.js
 function buildAnthropicBody(messages, model, opts = {}) {
-  var _a;
+  var _a, _b;
+  model = migrateModelId("anthropic", model);
   const tokens = getEffectiveMaxTokens(model, (_a = opts.maxTokens) != null ? _a : 4096);
   const thinkingCfg = getThinkingConfig(model);
   const systemMessages = messages.filter((m) => m.role === "system");
   const nonSystemMessages = messages.filter((m) => m.role !== "system");
+  if (thinkingCfg && ((_b = nonSystemMessages[nonSystemMessages.length - 1]) == null ? void 0 : _b.role) === "assistant") {
+    throw new Error("Claude does not support a prefilled final assistant turn");
+  }
   const body = {
     model,
     max_tokens: tokens,
@@ -419,57 +390,46 @@ function buildAnthropicBody(messages, model, opts = {}) {
   }
   if (thinkingCfg) {
     body.thinking = thinkingCfg;
-  } else if (opts.temperature !== void 0) {
-    body.temperature = opts.temperature;
   }
   return body;
 }
 function parseAnthropicResponse(json) {
-  var _a;
-  const fail = (error) => ({
-    success: false,
-    text: "",
-    model: "",
-    usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    error
-  });
-  if (!json || typeof json !== "object") {
-    return fail("Invalid response: not an object");
-  }
-  const data = json;
-  if (data.type === "error" && data.error) {
-    const err = data.error;
-    return fail(typeof err.message === "string" ? err.message : "API error");
-  }
-  const content = data.content;
-  const text = (_a = content == null ? void 0 : content.filter((block) => block.type === "text").map((block) => typeof block.text === "string" ? block.text : "").join("")) != null ? _a : "";
-  const model = typeof data.model === "string" ? data.model : "";
-  const usage = data.usage;
-  const inputTokens = typeof (usage == null ? void 0 : usage.input_tokens) === "number" ? usage.input_tokens : 0;
-  const outputTokens = typeof (usage == null ? void 0 : usage.output_tokens) === "number" ? usage.output_tokens : 0;
+  const data = record(json);
+  const text = blocks(data.content).filter((part) => part.type === "text" && typeof part.text === "string").map((part) => part.text).join("");
+  const stop = data.stop_reason;
+  const failure = stop !== void 0 && stop !== "end_turn" && stop !== "stop_sequence" ? "Claude stopped generation: " + stop : void 0;
+  const usage = record(data.usage);
+  const input = count(usage.input_tokens) + count(usage.cache_creation_input_tokens) + count(usage.cache_read_input_tokens);
+  return completion(data, text, input, count(usage.output_tokens), void 0, failure);
+}
+function getAnthropicHeaders(apiKey) {
   return {
-    success: true,
-    text,
-    model,
-    usage: { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens }
+    "x-api-key": apiKey,
+    "anthropic-version": "2026-10-21",
+    "Content-Type": "application/json"
   };
 }
 
 // node_modules/obsidian-llm-shared/dist/providers/gemini.js
 function buildGeminiBody(messages, model, opts = {}) {
-  var _a, _b;
+  var _a, _b, _c;
+  model = migrateModelId("gemini", model);
   const tokens = getEffectiveMaxTokens(model, (_a = opts.maxTokens) != null ? _a : 4096);
+  const known = ((_b = getModelConfig(model)) == null ? void 0 : _b.provider) === "gemini";
   const systemMessages = messages.filter((m) => m.role === "system");
   const nonSystemMessages = messages.filter((m) => m.role !== "system");
   const contents = nonSystemMessages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }]
   }));
+  if (known && ((_c = contents[contents.length - 1]) == null ? void 0 : _c.role) === "model") {
+    throw new Error("Gemini does not support a prefilled final model turn");
+  }
   const body = {
     contents,
     generationConfig: {
       maxOutputTokens: tokens,
-      temperature: (_b = opts.temperature) != null ? _b : 0.3
+      ...!known && opts.temperature !== void 0 ? { temperature: opts.temperature } : {}
     }
   };
   if (systemMessages.length > 0) {
@@ -480,84 +440,75 @@ function buildGeminiBody(messages, model, opts = {}) {
   return body;
 }
 function parseGeminiResponse(json) {
-  var _a, _b, _c;
-  const fail = (error) => ({
-    success: false,
-    text: "",
-    model: "",
-    usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    error
-  });
-  if (!json || typeof json !== "object") {
-    return fail("Invalid response: not an object");
-  }
-  const data = json;
-  if (data.error) {
-    const err = data.error;
-    return fail(typeof err.message === "string" ? err.message : "API error");
-  }
-  const candidates = data.candidates;
-  if (!candidates || candidates.length === 0) {
-    const fb = data.promptFeedback;
-    if (fb && typeof fb.blockReason === "string") {
-      return fail(`Prompt blocked by Gemini: ${fb.blockReason}`);
-    }
-    return fail("No candidates in Gemini response");
-  }
-  const finishReason = (_a = candidates[0]) == null ? void 0 : _a.finishReason;
-  const blockingFinishReasons = /* @__PURE__ */ new Set([
-    "SAFETY",
-    "RECITATION",
-    "BLOCKLIST",
-    "PROHIBITED_CONTENT",
-    "SPII",
-    "OTHER",
-    "LANGUAGE",
-    "MALFORMED_FUNCTION_CALL"
-  ]);
-  if (finishReason && blockingFinishReasons.has(finishReason)) {
-    return fail(`Gemini stopped generation: ${finishReason}`);
-  }
-  const content = (_b = candidates[0]) == null ? void 0 : _b.content;
-  const parts = content == null ? void 0 : content.parts;
-  const text = typeof ((_c = parts == null ? void 0 : parts[0]) == null ? void 0 : _c.text) === "string" ? parts[0].text : "";
-  const model = typeof data.modelVersion === "string" ? data.modelVersion : "";
-  const usageMeta = data.usageMetadata;
-  const inputTokens = typeof (usageMeta == null ? void 0 : usageMeta.promptTokenCount) === "number" ? usageMeta.promptTokenCount : 0;
-  const outputTokens = typeof (usageMeta == null ? void 0 : usageMeta.candidatesTokenCount) === "number" ? usageMeta.candidatesTokenCount : 0;
-  const totalTokens = typeof (usageMeta == null ? void 0 : usageMeta.totalTokenCount) === "number" ? usageMeta.totalTokenCount : inputTokens + outputTokens;
-  return {
-    success: true,
-    text,
-    model,
-    usage: { inputTokens, outputTokens, totalTokens }
-  };
+  const data = record(json);
+  const candidate = blocks(data.candidates)[0];
+  const blocked = record(data.promptFeedback).blockReason;
+  const finish = candidate == null ? void 0 : candidate.finishReason;
+  const failure = blocked ? "Prompt blocked by Gemini: " + blocked : !candidate ? "No candidates in Gemini response" : finish !== void 0 && finish !== "STOP" ? "Gemini stopped generation: " + finish : void 0;
+  const text = blocks(record(candidate == null ? void 0 : candidate.content).parts).filter((part) => !part.thought && typeof part.text === "string").map((part) => part.text).join("");
+  const usage = record(data.usageMetadata);
+  return completion(data, text, count(usage.promptTokenCount), count(usage.candidatesTokenCount) + count(usage.thoughtsTokenCount), usage.totalTokenCount, failure);
+}
+function getGeminiHeaders(apiKey) {
+  return { "x-goog-api-key": apiKey, "Content-Type": "application/json" };
 }
 function getGeminiGenerateUrl(model, apiKey, baseUrl = "https://generativelanguage.googleapis.com/v1beta") {
-  return `${baseUrl}/models/${model}:generateContent?key=${apiKey}`;
+  const id = migrateModelId("gemini", model);
+  const query = apiKey === void 0 ? "" : "?key=" + encodeURIComponent(apiKey);
+  return baseUrl.replace(/\/$/, "") + "/models/" + encodeURIComponent(id) + ":generateContent" + query;
 }
 
 // node_modules/obsidian-llm-shared/dist/providers/grok.js
 function buildGrokBody(messages, model, opts = {}) {
-  var _a;
-  const reasoning = isReasoningModel(model);
-  const tokens = getEffectiveMaxTokens(model, (_a = opts.maxTokens) != null ? _a : 4096);
+  var _a, _b, _c;
+  const selection = migrateModelSelection("grok", model);
+  const effort = (_a = opts.reasoningEffort) != null ? _a : selection.reasoningEffort;
   const body = {
-    model,
-    messages: messages.map((m) => ({ role: m.role, content: m.content }))
+    model: selection.model,
+    messages: messages.map((m) => ({ role: m.role, content: m.content })),
+    max_completion_tokens: getEffectiveMaxTokens(selection.model, (_b = opts.maxTokens) != null ? _b : 4096)
   };
-  if (reasoning) {
-    body.max_completion_tokens = tokens;
-  } else {
-    body.max_tokens = tokens;
-    if (opts.temperature !== void 0) {
-      body.temperature = opts.temperature;
-    }
+  if (((_c = getModelConfig(selection.model)) == null ? void 0 : _c.provider) !== "grok" && opts.temperature !== void 0) {
+    body.temperature = opts.temperature;
+  }
+  if (effort && (selection.model === "grok-4.3" || selection.model === "grok-4.7" && effort !== "none")) {
+    body.reasoning_effort = effort;
   }
   return body;
 }
 function parseGrokResponse(json) {
-  return parseOpenAIResponse(json);
+  const result = parseOpenAIResponse(json);
+  const usage = record(record(json).usage);
+  const reasoning = count(record(usage.completion_tokens_details).reasoning_tokens);
+  result.usage.outputTokens += reasoning;
+  if (!count(usage.total_tokens))
+    result.usage.totalTokens += reasoning;
+  return result;
+}
+var getGrokHeaders = getOpenAIHeaders;
+
+// src/migrate-models.ts
+function migrateModels(ai) {
+  var _a, _b;
+  let changed = false;
+  for (const provider of ["claude", "openai", "gemini", "grok"]) {
+    const id = (_a = ai.models) == null ? void 0 : _a[provider];
+    if (!id) continue;
+    const selection = migrateModelSelection(provider, id);
+    if (selection.model === id) continue;
+    ai.models[provider] = selection.model;
+    if (provider === "grok") ai.grokReasoningEffort = selection.reasoningEffort;
+    changed = true;
+  }
+  for (const config of Object.values((_b = ai.featureModels) != null ? _b : {})) {
+    if (!(config == null ? void 0 : config.model)) continue;
+    const selection = migrateModelSelection(config.provider, config.model);
+    if (selection.model === config.model) continue;
+    config.model = selection.model;
+    if (config.provider === "grok") config.reasoningEffort = selection.reasoningEffort;
+    changed = true;
+  }
+  return changed;
 }
 
 // src/core/domain/value-objects/reading-status.ts
@@ -1133,14 +1084,10 @@ var ObsidianReadingQueueRepository = class {
     this.loaded = true;
   }
   async persist() {
-    const existingData = await this.plugin.loadData();
-    const data = {
-      ...existingData,
-      // Preserve existing data (including settings)
+    await this.plugin.patchData({
       items: Array.from(this.items.values()).map((item) => item.toData()),
       version: "0.1.0"
-    };
-    await this.plugin.saveData(data);
+    });
   }
   async findById(id) {
     await this.load();
@@ -1282,11 +1229,12 @@ function inferTier(cost) {
   return "economy";
 }
 function extendModelConfig(shared) {
+  var _a, _b;
   return {
     ...shared,
     tier: inferTier(shared.inputCostPer1M),
-    maxInputTokens: shared.contextWindow,
-    maxOutputTokens: shared.defaultCompletionTokens,
+    maxInputTokens: (_a = shared.maxInputTokens) != null ? _a : shared.contextWindow,
+    maxOutputTokens: (_b = shared.maxOutputTokens) != null ? _b : shared.contextWindow,
     supportsVision: true,
     supportsStreaming: true
   };
@@ -1295,16 +1243,19 @@ var MODEL_CONFIGS2 = Object.fromEntries(
   Object.entries(MODEL_CONFIGS).map(([key, cfg]) => [key, extendModelConfig(cfg)])
 );
 var AI_PROVIDERS2 = AI_PROVIDERS;
-function calculateCost2(modelKey, inputTokens, outputTokens) {
-  return calculateCost(modelKey, inputTokens, outputTokens);
-}
+var DEFAULT_MODELS = {
+  claude: AI_PROVIDERS2.claude.defaultModel,
+  gemini: AI_PROVIDERS2.gemini.defaultModel,
+  openai: AI_PROVIDERS2.openai.defaultModel,
+  grok: AI_PROVIDERS2.grok.defaultModel
+};
+var FEATURE_DEFAULT_MODELS = {
+  "url-analysis": { ...DEFAULT_MODELS },
+  "tag-suggestion": { ...DEFAULT_MODELS },
+  "insight-extraction": { ...DEFAULT_MODELS }
+};
 function getModelsByProvider2(provider) {
-  return Object.values(MODEL_CONFIGS2).filter((m) => m.provider === provider);
-}
-function getModelConfigById(modelId) {
-  const shared = getModelConfig(modelId);
-  if (!shared) return void 0;
-  return extendModelConfig(shared);
+  return getModelsByProvider(provider).map(extendModelConfig);
 }
 
 // src/core/adapters/llm/base-provider.ts
@@ -1316,12 +1267,8 @@ var BaseProvider = class {
    * HTTP request wrapper using Obsidian's requestUrl
    */
   async makeRequest(options) {
-    try {
-      const response = await (0, import_obsidian.requestUrl)(options);
-      return response.json;
-    } catch (error) {
-      throw this.normalizeError(error);
-    }
+    const response = await (0, import_obsidian.requestUrl)(options);
+    return response.json;
   }
   /**
    * Handle errors and return normalized response
@@ -1376,10 +1323,7 @@ var ClaudeProvider = class extends BaseProvider {
       const json = await this.makeRequest({
         url: `${this.config.endpoint}/models`,
         method: "GET",
-        headers: {
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01"
-        }
+        headers: getAnthropicHeaders(apiKey)
       });
       return Array.isArray(json == null ? void 0 : json.data);
     } catch (e) {
@@ -1396,21 +1340,18 @@ var ClaudeProvider = class extends BaseProvider {
       const json = await this.makeRequest({
         url: `${this.config.endpoint}/messages`,
         method: "POST",
-        headers: {
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-          "Content-Type": "application/json"
-        },
+        headers: getAnthropicHeaders(apiKey),
         body: JSON.stringify(body)
       });
       const result = parseAnthropicResponse(json);
       if (!result.success) {
-        return { success: false, content: "", error: result.error, errorCode: "API_ERROR" };
+        return { success: false, content: "", error: result.error, errorCode: "API_ERROR", usage: result.usage, tokensUsed: result.usage.totalTokens };
       }
       return {
         success: true,
         content: result.text,
-        tokensUsed: result.usage.totalTokens
+        tokensUsed: result.usage.totalTokens,
+        usage: result.usage
       };
     } catch (error) {
       return this.handleError(error);
@@ -1430,7 +1371,7 @@ var OpenAIProvider = class extends BaseProvider {
       const json = await this.makeRequest({
         url: `${this.config.endpoint}/models`,
         method: "GET",
-        headers: { Authorization: `Bearer ${apiKey}` }
+        headers: getOpenAIHeaders(apiKey)
       });
       return Array.isArray(json == null ? void 0 : json.data);
     } catch (e) {
@@ -1447,17 +1388,18 @@ var OpenAIProvider = class extends BaseProvider {
       const json = await this.makeRequest({
         url: `${this.config.endpoint}/chat/completions`,
         method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        headers: getOpenAIHeaders(apiKey),
         body: JSON.stringify(body)
       });
       const result = parseOpenAIResponse(json);
       if (!result.success) {
-        return { success: false, content: "", error: result.error, errorCode: "API_ERROR" };
+        return { success: false, content: "", error: result.error, errorCode: "API_ERROR", usage: result.usage, tokensUsed: result.usage.totalTokens };
       }
       return {
         success: true,
         content: result.text,
-        tokensUsed: result.usage.totalTokens
+        tokensUsed: result.usage.totalTokens,
+        usage: result.usage
       };
     } catch (error) {
       return this.handleError(error);
@@ -1475,7 +1417,8 @@ var GeminiProvider = class extends BaseProvider {
   async testApiKey(apiKey) {
     try {
       const json = await this.makeRequest({
-        url: `${this.config.endpoint}/models?key=${apiKey}`,
+        url: `${this.config.endpoint}/models`,
+        headers: getGeminiHeaders(apiKey),
         method: "GET"
       });
       return Array.isArray(json == null ? void 0 : json.models);
@@ -1490,21 +1433,22 @@ var GeminiProvider = class extends BaseProvider {
         maxTokens: options == null ? void 0 : options.maxTokens,
         temperature: options == null ? void 0 : options.temperature
       });
-      const url = getGeminiGenerateUrl(model, apiKey, this.config.endpoint);
+      const url = getGeminiGenerateUrl(model);
       const json = await this.makeRequest({
         url,
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getGeminiHeaders(apiKey),
         body: JSON.stringify(body)
       });
       const result = parseGeminiResponse(json);
       if (!result.success) {
-        return { success: false, content: "", error: result.error, errorCode: "API_ERROR" };
+        return { success: false, content: "", error: result.error, errorCode: "API_ERROR", usage: result.usage, tokensUsed: result.usage.totalTokens };
       }
       return {
         success: true,
         content: result.text,
-        tokensUsed: result.usage.totalTokens
+        tokensUsed: result.usage.totalTokens,
+        usage: result.usage
       };
     } catch (error) {
       return this.handleError(error);
@@ -1524,7 +1468,7 @@ var GrokProvider = class extends BaseProvider {
       const json = await this.makeRequest({
         url: `${this.config.endpoint}/models`,
         method: "GET",
-        headers: { Authorization: `Bearer ${apiKey}` }
+        headers: getGrokHeaders(apiKey)
       });
       return Array.isArray(json == null ? void 0 : json.data);
     } catch (e) {
@@ -1536,22 +1480,24 @@ var GrokProvider = class extends BaseProvider {
       const model = (options == null ? void 0 : options.model) || this.config.defaultModel;
       const body = buildGrokBody(messages, model, {
         maxTokens: options == null ? void 0 : options.maxTokens,
+        reasoningEffort: options == null ? void 0 : options.reasoningEffort,
         temperature: options == null ? void 0 : options.temperature
       });
       const json = await this.makeRequest({
         url: `${this.config.endpoint}/chat/completions`,
         method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        headers: getGrokHeaders(apiKey),
         body: JSON.stringify(body)
       });
       const result = parseGrokResponse(json);
       if (!result.success) {
-        return { success: false, content: "", error: result.error, errorCode: "API_ERROR" };
+        return { success: false, content: "", error: result.error, errorCode: "API_ERROR", usage: result.usage, tokensUsed: result.usage.totalTokens };
       }
       return {
         success: true,
         content: result.text,
-        tokensUsed: result.usage.totalTokens
+        tokensUsed: result.usage.totalTokens,
+        usage: result.usage
       };
     } catch (error) {
       return this.handleError(error);
@@ -1576,209 +1522,6 @@ var BudgetExceededError = class extends AIError {
     this.name = "BudgetExceededError";
   }
 };
-
-// src/core/application/services/ai-service.ts
-var AIService = class {
-  constructor(settings) {
-    __publicField(this, "providers", /* @__PURE__ */ new Map());
-    __publicField(this, "settings");
-    this.settings = settings;
-  }
-  /**
-   * Register a provider
-   */
-  registerProvider(provider) {
-    this.providers.set(provider.id, provider);
-  }
-  /**
-   * Update settings
-   */
-  updateSettings(settings) {
-    this.settings = settings;
-  }
-  /**
-   * Get current provider
-   */
-  getCurrentProvider() {
-    return this.providers.get(this.settings.provider);
-  }
-  /**
-   * Get current API key
-   */
-  getCurrentApiKey() {
-    return this.settings.apiKeys[this.settings.provider];
-  }
-  /**
-   * Get current model
-   */
-  getCurrentModel() {
-    return this.settings.models[this.settings.provider];
-  }
-  /**
-   * Test current API key
-   */
-  async testCurrentApiKey() {
-    const provider = this.getCurrentProvider();
-    const apiKey = this.getCurrentApiKey();
-    if (!provider || !apiKey) return false;
-    return provider.testApiKey(apiKey);
-  }
-  /**
-   * Generate text completion
-   */
-  async generateText(messages, options, currentSpend) {
-    const provider = this.getCurrentProvider();
-    const apiKey = this.getCurrentApiKey();
-    if (!provider) {
-      return { success: false, content: "", error: "No provider selected" };
-    }
-    if (!apiKey) {
-      return { success: false, content: "", error: "No API key configured" };
-    }
-    if (this.settings.budgetLimit && currentSpend !== void 0) {
-      if (currentSpend >= this.settings.budgetLimit) {
-        throw new BudgetExceededError(
-          "Budget limit exceeded",
-          currentSpend,
-          this.settings.budgetLimit
-        );
-      }
-    }
-    const mergedOptions = {
-      model: this.settings.models[this.settings.provider],
-      ...options
-    };
-    return provider.generateText(messages, apiKey, mergedOptions);
-  }
-  /**
-   * Simple generation helper
-   */
-  async simpleGenerate(userPrompt, systemPrompt, options, currentSpend) {
-    const messages = [];
-    if (systemPrompt) {
-      messages.push({ role: "system", content: systemPrompt });
-    }
-    messages.push({ role: "user", content: userPrompt });
-    return this.generateText(messages, options, currentSpend);
-  }
-  /**
-   * Estimate cost for a response
-   */
-  estimateCost(inputTokens, outputTokens) {
-    const modelId = this.getCurrentModel();
-    const modelConfig = getModelConfigById(modelId);
-    if (!modelConfig) return 0;
-    return calculateCost2(
-      Object.keys(modelConfig).find(
-        (key) => modelConfig.id === modelId
-      ) || "",
-      inputTokens,
-      outputTokens
-    );
-  }
-  /**
-   * Get feature-specific provider and model
-   */
-  getFeatureConfig(feature) {
-    var _a;
-    const featureSettings = (_a = this.settings.featureModels) == null ? void 0 : _a[feature];
-    if (featureSettings) {
-      return {
-        provider: featureSettings.provider,
-        model: featureSettings.model
-      };
-    }
-    return {
-      provider: this.settings.provider,
-      model: this.settings.models[this.settings.provider]
-    };
-  }
-  /**
-   * Generate text for a specific feature using its configured model
-   */
-  async generateForFeature(feature, messages, options, currentSpend) {
-    var _a, _b;
-    const { provider: providerType, model } = this.getFeatureConfig(feature);
-    const provider = this.providers.get(providerType);
-    const apiKey = this.settings.apiKeys[providerType];
-    console.log(`[AIService] generateForFeature called:`, {
-      feature,
-      providerType,
-      model,
-      hasProvider: !!provider,
-      hasApiKey: !!apiKey,
-      apiKeyLength: (apiKey == null ? void 0 : apiKey.length) || 0,
-      registeredProviders: Array.from(this.providers.keys())
-    });
-    if (!provider) {
-      return { success: false, content: "", error: `Provider ${providerType} not available` };
-    }
-    if (!apiKey) {
-      return { success: false, content: "", error: `No API key configured for ${providerType}` };
-    }
-    if (this.settings.budgetLimit && currentSpend !== void 0) {
-      if (currentSpend >= this.settings.budgetLimit) {
-        throw new BudgetExceededError(
-          "Budget limit exceeded",
-          currentSpend,
-          this.settings.budgetLimit
-        );
-      }
-    }
-    const mergedOptions = {
-      model,
-      ...options
-    };
-    const response = await provider.generateText(messages, apiKey, mergedOptions);
-    console.log(`[AIService] Provider response:`, {
-      success: response.success,
-      contentLength: ((_a = response.content) == null ? void 0 : _a.length) || 0,
-      contentPreview: ((_b = response.content) == null ? void 0 : _b.substring(0, 200)) || "(empty)",
-      error: response.error,
-      tokensUsed: response.tokensUsed
-    });
-    return response;
-  }
-  /**
-   * Simple generation helper for a specific feature
-   */
-  async simpleGenerateForFeature(feature, userPrompt, systemPrompt, options, currentSpend) {
-    const messages = [];
-    if (systemPrompt) {
-      messages.push({ role: "system", content: systemPrompt });
-    }
-    messages.push({ role: "user", content: userPrompt });
-    return this.generateForFeature(feature, messages, options, currentSpend);
-  }
-  /**
-   * Get all registered providers
-   */
-  getAvailableProviders() {
-    return Array.from(this.providers.keys());
-  }
-  /**
-   * Check if a provider is configured (has API key)
-   */
-  isProviderConfigured(provider) {
-    return !!this.settings.apiKeys[provider];
-  }
-};
-var aiServiceInstance = null;
-function initializeAIService(settings) {
-  aiServiceInstance = new AIService(settings);
-  return aiServiceInstance;
-}
-function getAIService() {
-  return aiServiceInstance;
-}
-function updateAIServiceSettings(settings) {
-  if (aiServiceInstance) {
-    aiServiceInstance.updateSettings(settings);
-  }
-}
-function resetAIService() {
-  aiServiceInstance = null;
-}
 
 // src/core/application/services/event-emitter.ts
 var EventEmitter = class {
@@ -1858,11 +1601,18 @@ function resetEventEmitter() {
 }
 
 // src/core/application/services/cost-tracker.ts
+function currentMonth() {
+  const now = /* @__PURE__ */ new Date();
+  return `${now.getFullYear()}-${now.getMonth() + 1}`;
+}
 var CostTracker = class {
-  constructor(budgetLimit, emitter) {
+  constructor(budgetLimit, emitter, prior, persist) {
+    __publicField(this, "prior", prior);
+    __publicField(this, "persist", persist);
     __publicField(this, "records", []);
     __publicField(this, "budgetLimit");
     __publicField(this, "emitter");
+    __publicField(this, "unpricedMonth");
     this.budgetLimit = budgetLimit;
     this.emitter = emitter != null ? emitter : getEventEmitter();
   }
@@ -1872,12 +1622,33 @@ var CostTracker = class {
   setBudgetLimit(limit) {
     this.budgetLimit = limit;
   }
+  hasUnpricedUsage() {
+    var _a;
+    const month = currentMonth();
+    return this.unpricedMonth === month || ((_a = this.prior) == null ? void 0 : _a.month) === month && this.prior.incomplete;
+  }
+  async trackResponse(config, feature, response) {
+    var _a;
+    const { usage } = response;
+    if (!usage) return;
+    const model = migrateModelId(config.provider, config.model);
+    if (getModelConfig(model) && (usage.inputTokens || usage.outputTokens)) {
+      this.trackUsage(config.provider, model, usage.inputTokens, usage.outputTokens, feature);
+    } else {
+      this.unpricedMonth = currentMonth();
+    }
+    await ((_a = this.persist) == null ? void 0 : _a.call(this, {
+      month: currentMonth(),
+      spend: this.getCurrentMonthSpend(),
+      incomplete: this.hasUnpricedUsage()
+    }));
+  }
   /**
    * Track a new usage
    */
   trackUsage(provider, model, inputTokens, outputTokens, feature) {
-    const cost = calculateCost2(model, inputTokens, outputTokens);
-    const record = {
+    const cost = calculateCost(model, inputTokens, outputTokens);
+    const record2 = {
       id: `usage_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       timestamp: /* @__PURE__ */ new Date(),
       provider,
@@ -1887,12 +1658,12 @@ var CostTracker = class {
       cost,
       feature
     };
-    this.records.push(record);
+    this.records.push(record2);
     this.emitter.emit("cost:updated", {
-      totalSpend: this.getCurrentSpend(),
+      totalSpend: this.getCurrentMonthSpend(),
       budgetLimit: this.budgetLimit
     });
-    return record;
+    return record2;
   }
   /**
    * Get current total spend
@@ -1910,30 +1681,32 @@ var CostTracker = class {
    * Get current month's spend
    */
   getCurrentMonthSpend() {
+    var _a;
     const now = /* @__PURE__ */ new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    return this.getSpendForPeriod(startOfMonth, now);
+    const prior = ((_a = this.prior) == null ? void 0 : _a.month) === currentMonth() ? this.prior.spend : 0;
+    return prior + this.getSpendForPeriod(startOfMonth, now);
   }
   /**
    * Get remaining budget
    */
   getRemainingBudget() {
     if (!this.budgetLimit) return void 0;
-    return Math.max(0, this.budgetLimit - this.getCurrentSpend());
+    return Math.max(0, this.budgetLimit - this.getCurrentMonthSpend());
   }
   /**
    * Check if budget is exceeded
    */
   isBudgetExceeded() {
     if (!this.budgetLimit) return false;
-    return this.getCurrentSpend() >= this.budgetLimit;
+    return this.getCurrentMonthSpend() >= this.budgetLimit;
   }
   /**
    * Get budget usage percentage
    */
   getBudgetUsagePercent() {
     if (!this.budgetLimit) return void 0;
-    return this.getCurrentSpend() / this.budgetLimit * 100;
+    return this.getCurrentMonthSpend() / this.budgetLimit * 100;
   }
   /**
    * Get usage history
@@ -1952,11 +1725,11 @@ var CostTracker = class {
     const byModel = {};
     let totalInputTokens = 0;
     let totalOutputTokens = 0;
-    for (const record of this.records) {
-      byProvider[record.provider] = (byProvider[record.provider] || 0) + record.cost;
-      byModel[record.model] = (byModel[record.model] || 0) + record.cost;
-      totalInputTokens += record.inputTokens;
-      totalOutputTokens += record.outputTokens;
+    for (const record2 of this.records) {
+      byProvider[record2.provider] = (byProvider[record2.provider] || 0) + record2.cost;
+      byModel[record2.model] = (byModel[record2.model] || 0) + record2.cost;
+      totalInputTokens += record2.inputTokens;
+      totalOutputTokens += record2.outputTokens;
     }
     return {
       totalCost: this.getCurrentSpend(),
@@ -2000,6 +1773,162 @@ var CostTracker = class {
     return this.records.length;
   }
 };
+
+// src/core/application/services/ai-service.ts
+var AIService = class {
+  constructor(settings, tracker = new CostTracker(settings.budgetLimit)) {
+    __publicField(this, "tracker", tracker);
+    __publicField(this, "providers", /* @__PURE__ */ new Map());
+    __publicField(this, "settings");
+    this.settings = settings;
+  }
+  /**
+   * Register a provider
+   */
+  registerProvider(provider) {
+    this.providers.set(provider.id, provider);
+  }
+  /**
+   * Update settings
+   */
+  updateSettings(settings) {
+    this.settings = settings;
+  }
+  /**
+   * Get current provider
+   */
+  getCurrentProvider() {
+    return this.providers.get(this.settings.provider);
+  }
+  /**
+   * Get current API key
+   */
+  getCurrentApiKey() {
+    return this.settings.apiKeys[this.settings.provider];
+  }
+  /**
+   * Get current model
+   */
+  getCurrentModel() {
+    return this.settings.models[this.settings.provider];
+  }
+  /**
+   * Test current API key
+   */
+  async testCurrentApiKey() {
+    const provider = this.getCurrentProvider();
+    const apiKey = this.getCurrentApiKey();
+    if (!provider || !apiKey) return false;
+    return provider.testApiKey(apiKey);
+  }
+  /**
+   * Generate text completion
+   */
+  async generateText(messages, options, currentSpend) {
+    return this.request(this.defaultSelection(), messages, options, currentSpend);
+  }
+  defaultSelection() {
+    return {
+      provider: this.settings.provider,
+      model: this.getCurrentModel(),
+      reasoningEffort: this.settings.provider === "grok" ? this.settings.grokReasoningEffort : void 0
+    };
+  }
+  async request(selection, messages, options, currentSpend, feature) {
+    var _a;
+    const { provider: type } = selection;
+    const provider = this.providers.get(type);
+    const apiKey = this.settings.apiKeys[type];
+    if (!provider) return { success: false, content: "", error: `Provider ${type} not available` };
+    if (!apiKey) return { success: false, content: "", error: `No API key configured for ${type}` };
+    const model = (options == null ? void 0 : options.model) || selection.model;
+    const limit = this.settings.budgetLimit;
+    if (limit) {
+      const spend = Math.max(currentSpend != null ? currentSpend : 0, this.tracker.getCurrentMonthSpend());
+      if (spend >= limit) throw new BudgetExceededError("Budget limit exceeded", spend, limit);
+      if (!getModelConfig(migrateModelId(type, model))) {
+        return { success: false, content: "", error: "Unknown model price. Choose a priced model or disable the budget." };
+      }
+    }
+    const response = await provider.generateText(messages, apiKey, {
+      ...options,
+      model,
+      reasoningEffort: (_a = options == null ? void 0 : options.reasoningEffort) != null ? _a : model === selection.model ? selection.reasoningEffort : void 0
+    });
+    await this.tracker.trackResponse({ provider: type, model }, feature, response);
+    return response;
+  }
+  /**
+   * Simple generation helper
+   */
+  async simpleGenerate(userPrompt, systemPrompt, options, currentSpend) {
+    const messages = [];
+    if (systemPrompt) {
+      messages.push({ role: "system", content: systemPrompt });
+    }
+    messages.push({ role: "user", content: userPrompt });
+    return this.generateText(messages, options, currentSpend);
+  }
+  /**
+   * Estimate cost for a response
+   */
+  estimateCost(inputTokens, outputTokens) {
+    const model = migrateModelId(this.settings.provider, this.getCurrentModel());
+    return getModelConfig(model) ? calculateCost(model, inputTokens, outputTokens) : void 0;
+  }
+  /**
+   * Get feature-specific provider and model
+   */
+  getFeatureConfig(feature) {
+    var _a, _b;
+    return (_b = (_a = this.settings.featureModels) == null ? void 0 : _a[feature]) != null ? _b : this.defaultSelection();
+  }
+  /**
+   * Generate text for a specific feature using its configured model
+   */
+  async generateForFeature(feature, messages, options, currentSpend) {
+    return this.request(this.getFeatureConfig(feature), messages, options, currentSpend, feature);
+  }
+  /**
+   * Simple generation helper for a specific feature
+   */
+  async simpleGenerateForFeature(feature, userPrompt, systemPrompt, options, currentSpend) {
+    const messages = [];
+    if (systemPrompt) {
+      messages.push({ role: "system", content: systemPrompt });
+    }
+    messages.push({ role: "user", content: userPrompt });
+    return this.generateForFeature(feature, messages, options, currentSpend);
+  }
+  /**
+   * Get all registered providers
+   */
+  getAvailableProviders() {
+    return Array.from(this.providers.keys());
+  }
+  /**
+   * Check if a provider is configured (has API key)
+   */
+  isProviderConfigured(provider) {
+    return !!this.settings.apiKeys[provider];
+  }
+};
+var aiServiceInstance = null;
+function initializeAIService(settings, tracker) {
+  aiServiceInstance = new AIService(settings, tracker);
+  return aiServiceInstance;
+}
+function getAIService() {
+  return aiServiceInstance;
+}
+function updateAIServiceSettings(settings) {
+  if (aiServiceInstance) {
+    aiServiceInstance.updateSettings(settings);
+  }
+}
+function resetAIService() {
+  aiServiceInstance = null;
+}
 
 // src/views/reading-queue-view.ts
 var import_obsidian4 = require("obsidian");
@@ -2241,11 +2170,9 @@ Guidelines:
 - Reading time is based on average reading speed (200 words/min for English, 500 characters/min for Korean)
 - Detect content language and respond in the same language for summary and insights`;
 var AnalyzeUrlContentUseCase = class {
-  constructor(costTracker) {
+  constructor() {
     __publicField(this, "aiService");
-    __publicField(this, "costTracker");
     this.aiService = getAIService();
-    this.costTracker = costTracker;
   }
   async execute(input) {
     const emitter = getEventEmitter();
@@ -2266,14 +2193,13 @@ var AnalyzeUrlContentUseCase = class {
       }
       const contentForAnalysis = this.prepareContentForAnalysis(parsed);
       const prompt = ANALYSIS_PROMPT.replace("{content}", contentForAnalysis);
-      const currentSpend = this.costTracker.getCurrentSpend();
+      const config = this.aiService.getFeatureConfig("url-analysis");
       const response = await this.aiService.simpleGenerateForFeature(
         "url-analysis",
         prompt,
         void 0,
-        { temperature: 0.3, maxTokens: 8192 },
+        { temperature: 0.3, maxTokens: 8192 }
         // Reasoning models need more tokens
-        currentSpend
       );
       if (!response.success) {
         emitter.emit("analysis:failed", { itemId: input.itemId, error: response.error || "Unknown error" });
@@ -2290,13 +2216,7 @@ var AnalyzeUrlContentUseCase = class {
           error: "Failed to parse analysis response"
         };
       }
-      if (response.tokensUsed) {
-        const { provider: providerType2, model: model2 } = this.aiService.getFeatureConfig("url-analysis");
-        const inputTokens = Math.floor(response.tokensUsed * 0.7);
-        const outputTokens = response.tokensUsed - inputTokens;
-        this.costTracker.trackUsage(providerType2, model2, inputTokens, outputTokens, "url-analysis");
-      }
-      const { provider: providerType, model } = this.aiService.getFeatureConfig("url-analysis");
+      const { provider: providerType, model } = config;
       const analysis = ContentAnalysis.create({
         itemId: input.itemId,
         title: analysisResult.title || parsed.title,
@@ -2471,13 +2391,11 @@ Respond with valid JSON only (no markdown):
   ]
 }`;
 var SuggestNoteTopicsUseCase = class {
-  constructor(app, costTracker) {
+  constructor(app) {
     __publicField(this, "aiService");
-    __publicField(this, "costTracker");
     __publicField(this, "app");
     this.app = app;
     this.aiService = getAIService();
-    this.costTracker = costTracker;
   }
   async execute(input) {
     var _a, _b, _c;
@@ -2492,14 +2410,12 @@ var SuggestNoteTopicsUseCase = class {
       const summary = ((_a = input.analysis) == null ? void 0 : _a.summary) || "";
       const insights = ((_c = (_b = input.analysis) == null ? void 0 : _b.keyInsights) == null ? void 0 : _c.join("\n- ")) || "None provided";
       const prompt = NOTE_TOPIC_PROMPT.replace("{title}", input.title).replace("{url}", input.url || "N/A").replace("{summary}", summary).replace("{insights}", insights).replace("{userNotes}", input.userNotes || "None");
-      const currentSpend = this.costTracker.getCurrentSpend();
       const response = await this.aiService.simpleGenerateForFeature(
         "insight-extraction",
         prompt,
         void 0,
-        { temperature: 0.5, maxTokens: 8192 },
+        { temperature: 0.5, maxTokens: 8192 }
         // Reasoning models (GPT-5.x, o1, o3) need more tokens for internal reasoning
-        currentSpend
       );
       if (!response.success) {
         return {
@@ -2509,12 +2425,6 @@ var SuggestNoteTopicsUseCase = class {
         };
       }
       const parseResult = this.parseTopicsResponse(response.content);
-      if (response.tokensUsed) {
-        const { provider, model } = this.aiService.getFeatureConfig("insight-extraction");
-        const inputTokens = Math.floor(response.tokensUsed * 0.7);
-        const outputTokens = response.tokensUsed - inputTokens;
-        this.costTracker.trackUsage(provider, model, inputTokens, outputTokens, "insight-extraction");
-      }
       if (parseResult.error) {
         return {
           success: false,
@@ -2696,7 +2606,7 @@ var InsightsModal = class extends import_obsidian3.Modal {
     this.isLoadingTopics = true;
     this.renderGenerateTopicsButton(container);
     try {
-      const useCase = new SuggestNoteTopicsUseCase(this.app, this.plugin.costTracker);
+      const useCase = new SuggestNoteTopicsUseCase(this.app);
       const result = await useCase.execute({
         itemId: this.item.id,
         title: this.item.title,
@@ -3422,7 +3332,7 @@ var AddItemModal = class extends import_obsidian5.Modal {
     this.updateAnalyzeButtonState();
     new import_obsidian5.Notice("Analyzing content...");
     try {
-      const useCase = new AnalyzeUrlContentUseCase(costTracker);
+      const useCase = new AnalyzeUrlContentUseCase();
       const result = await useCase.execute({
         itemId: "temp-" + Date.now(),
         url: this.url.trim(),
@@ -3615,12 +3525,7 @@ var import_obsidian6 = require("obsidian");
 var DEFAULT_AI_SETTINGS = {
   provider: "claude",
   apiKeys: {},
-  models: {
-    claude: "claude-haiku-4-5",
-    gemini: "gemini-3.1-flash-lite-preview",
-    openai: "gpt-5.4-nano",
-    grok: "grok-4-1-fast-non-reasoning"
-  },
+  models: { ...DEFAULT_MODELS },
   featureModels: {},
   defaultLanguage: "en",
   budgetLimit: 5,
@@ -3748,10 +3653,16 @@ var ReadingQueueSettingTab = class extends import_obsidian6.PluginSettingTab {
     });
     const models = getModelsByProvider2(currentProvider);
     new import_obsidian6.Setting(containerEl).setName("Model").setDesc("Select the model to use").addDropdown((dropdown) => {
+      const selected = aiSettings.models[currentProvider];
+      if (selected && !models.some((model) => model.id === selected)) {
+        dropdown.addOption(selected, selected + " (custom)");
+      }
       for (const model of models) {
-        dropdown.addOption(model.id, `${model.displayName} (${model.tier})`);
+        const none = currentProvider === "grok" && selected === model.id && aiSettings.grokReasoningEffort === "none";
+        dropdown.addOption(model.id, `${model.displayName} (${model.tier})${none ? " (no reasoning)" : ""}`);
       }
       dropdown.setValue(aiSettings.models[currentProvider]).onChange(async (value) => {
+        if (currentProvider === "grok") delete aiSettings.grokReasoningEffort;
         this.plugin.settings.ai.models[currentProvider] = value;
         await this.plugin.saveSettings();
       });
@@ -3777,11 +3688,11 @@ var ReadingQueueSettingTab = class extends import_obsidian6.PluginSettingTab {
     });
     containerEl.createEl("h4", { text: "Budget Management" });
     new import_obsidian6.Setting(containerEl).setName("Monthly Budget Limit ($)").setDesc("Set to 0 for no limit").addText((text) => {
-      var _a;
-      text.setPlaceholder("5.00").setValue(((_a = aiSettings.budgetLimit) == null ? void 0 : _a.toString()) || "").onChange(async (value) => {
+      var _a, _b;
+      text.setPlaceholder("5.00").setValue((_b = (_a = aiSettings.budgetLimit) == null ? void 0 : _a.toString()) != null ? _b : "").onChange(async (value) => {
         const parsed = parseFloat(value);
         if (!isNaN(parsed) && parsed >= 0) {
-          this.plugin.settings.ai.budgetLimit = parsed > 0 ? parsed : void 0;
+          this.plugin.settings.ai.budgetLimit = parsed;
           await this.plugin.saveSettings();
         }
       });
@@ -3796,7 +3707,7 @@ var ReadingQueueSettingTab = class extends import_obsidian6.PluginSettingTab {
       const budgetLimit = aiSettings.budgetLimit;
       const costEl = containerEl.createDiv({ cls: "rq-cost-display" });
       costEl.createEl("p", {
-        text: `This month's usage: $${currentSpend.toFixed(4)}${budgetLimit ? ` / $${budgetLimit.toFixed(2)}` : ""}`
+        text: `Estimated this month: $${currentSpend.toFixed(4)}${costTracker.hasUnpricedUsage() ? " + unpriced usage" : ""}${budgetLimit ? ` / $${budgetLimit.toFixed(2)}` : ""}`
       });
       if (budgetLimit) {
         const percentage = currentSpend / budgetLimit * 100;
@@ -3834,10 +3745,21 @@ var ReadingQueueSettingTab = class extends import_obsidian6.PluginSettingTab {
 var ReadingQueuePlugin = class extends import_obsidian7.Plugin {
   constructor() {
     super(...arguments);
-    __publicField(this, "settings");
     __publicField(this, "repository");
     __publicField(this, "costTracker");
+    __publicField(this, "priorUsage");
     __publicField(this, "_repositoryImpl");
+    // Queue and settings share one data file. Serialize the whole read/merge/write.
+    __publicField(this, "pendingWrite", Promise.resolve());
+  }
+  patchData(patch) {
+    const write = this.pendingWrite.then(async () => {
+      const current = await this.loadData();
+      await this.saveData({ ...current, ...patch });
+    });
+    this.pendingWrite = write.catch(() => {
+    });
+    return write;
   }
   async onload() {
     console.log("Loading Reading Queue Manager plugin");
@@ -3887,9 +3809,11 @@ var ReadingQueuePlugin = class extends import_obsidian7.Plugin {
     const emitter = getEventEmitter();
     this.costTracker = new CostTracker(
       this.settings.ai.budgetLimit,
-      emitter
+      emitter,
+      this.priorUsage,
+      (monthlyUsage) => this.patchData({ monthlyUsage })
     );
-    const aiService = initializeAIService(this.settings.ai);
+    const aiService = initializeAIService(this.settings.ai, this.costTracker);
     aiService.registerProvider(new ClaudeProvider());
     aiService.registerProvider(new OpenAIProvider());
     aiService.registerProvider(new GeminiProvider());
@@ -3897,14 +3821,18 @@ var ReadingQueuePlugin = class extends import_obsidian7.Plugin {
     console.log("AI services initialized");
   }
   async loadSettings() {
+    var _a, _b, _c;
     const loaded = await this.loadData();
+    this.priorUsage = loaded == null ? void 0 : loaded.monthlyUsage;
+    if ((loaded == null ? void 0 : loaded.ai) && migrateModels(loaded.ai)) await this.patchData({ ai: loaded.ai });
     this.settings = {
       ...DEFAULT_SETTINGS,
       ai: {
         ...DEFAULT_SETTINGS.ai,
-        apiKeys: { ...DEFAULT_SETTINGS.ai.apiKeys },
-        models: { ...DEFAULT_SETTINGS.ai.models },
-        featureModels: { ...DEFAULT_SETTINGS.ai.featureModels }
+        ...loaded == null ? void 0 : loaded.ai,
+        apiKeys: { ...(_a = loaded == null ? void 0 : loaded.ai) == null ? void 0 : _a.apiKeys },
+        models: { ...DEFAULT_SETTINGS.ai.models, ...(_b = loaded == null ? void 0 : loaded.ai) == null ? void 0 : _b.models },
+        featureModels: { ...(_c = loaded == null ? void 0 : loaded.ai) == null ? void 0 : _c.featureModels }
       }
     };
     if (loaded) {
@@ -3913,48 +3841,10 @@ var ReadingQueuePlugin = class extends import_obsidian7.Plugin {
       if (loaded.showCompletedItems !== void 0) this.settings.showCompletedItems = loaded.showCompletedItems;
       if (loaded.showAbandonedItems !== void 0) this.settings.showAbandonedItems = loaded.showAbandonedItems;
       if (loaded.defaultNoteFolder !== void 0) this.settings.defaultNoteFolder = loaded.defaultNoteFolder;
-      if (loaded.ai) {
-        if (loaded.ai.provider !== void 0) this.settings.ai.provider = loaded.ai.provider;
-        if (loaded.ai.defaultLanguage !== void 0) this.settings.ai.defaultLanguage = loaded.ai.defaultLanguage;
-        if (loaded.ai.budgetLimit !== void 0) this.settings.ai.budgetLimit = loaded.ai.budgetLimit;
-        if (loaded.ai.autoAnalyzeOnAdd !== void 0) this.settings.ai.autoAnalyzeOnAdd = loaded.ai.autoAnalyzeOnAdd;
-        if (loaded.ai.autoSuggestTags !== void 0) this.settings.ai.autoSuggestTags = loaded.ai.autoSuggestTags;
-        if (loaded.ai.autoSuggestPriority !== void 0) this.settings.ai.autoSuggestPriority = loaded.ai.autoSuggestPriority;
-        if (loaded.ai.apiKeys) {
-          this.settings.ai.apiKeys = { ...this.settings.ai.apiKeys, ...loaded.ai.apiKeys };
-        }
-        if (loaded.ai.models) {
-          this.settings.ai.models = { ...this.settings.ai.models, ...loaded.ai.models };
-        }
-        if (loaded.ai.featureModels) {
-          this.settings.ai.featureModels = { ...this.settings.ai.featureModels, ...loaded.ai.featureModels };
-        }
-      }
-    }
-    await this.migrateDeprecatedModels();
-  }
-  async migrateDeprecatedModels() {
-    var _a;
-    const providers = ["claude", "openai", "gemini", "grok"];
-    let changed = false;
-    const models = this.settings.ai.models;
-    for (const provider of providers) {
-      const saved = models[provider];
-      if (saved && isDeprecatedModel(saved)) {
-        const fallback = (_a = getProviderConfig(provider)) == null ? void 0 : _a.defaultModel;
-        if (fallback) {
-          console.warn(`[reading-queue] Migrated deprecated model ${saved} \u2192 ${fallback}`);
-          models[provider] = fallback;
-          changed = true;
-        }
-      }
-    }
-    if (changed) {
-      await this.saveData(this.settings);
     }
   }
   async saveSettings() {
-    await this.saveData(this.settings);
+    await this.patchData(this.settings);
     updateAIServiceSettings(this.settings.ai);
     if (this.costTracker) {
       this.costTracker.setBudgetLimit(this.settings.ai.budgetLimit);

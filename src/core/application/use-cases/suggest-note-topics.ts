@@ -6,7 +6,6 @@
 import type { App } from 'obsidian';
 import { ContentAnalysis } from '../../domain/entities/content-analysis';
 import { getAIService, AIService } from '../services/ai-service';
-import { CostTracker } from '../services/cost-tracker';
 
 export interface SuggestNoteTopicsInput {
   itemId: string;
@@ -67,13 +66,11 @@ Respond with valid JSON only (no markdown):
 
 export class SuggestNoteTopicsUseCase {
   private aiService: AIService | null;
-  private costTracker: CostTracker;
   private app: App;
 
-  constructor(app: App, costTracker: CostTracker) {
+  constructor(app: App) {
     this.app = app;
     this.aiService = getAIService();
-    this.costTracker = costTracker;
   }
 
   async execute(input: SuggestNoteTopicsInput): Promise<SuggestNoteTopicsOutput> {
@@ -97,16 +94,12 @@ export class SuggestNoteTopicsUseCase {
         .replace('{insights}', insights)
         .replace('{userNotes}', input.userNotes || 'None');
 
-      const currentSpend = this.costTracker.getCurrentSpend();
-      const config = this.aiService.getFeatureConfig('insight-extraction');
       const response = await this.aiService.simpleGenerateForFeature(
         'insight-extraction',
         prompt,
         undefined,
         { temperature: 0.5, maxTokens: 8192 },  // Reasoning models (GPT-5.x, o1, o3) need more tokens for internal reasoning
-        currentSpend
       );
-      this.costTracker.trackResponse(config, 'insight-extraction', response);
 
       if (!response.success) {
         return {

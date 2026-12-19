@@ -22,7 +22,7 @@ export class GrokProvider extends BaseProvider {
       const json = await this.makeRequest<{ data?: unknown[] }>({
         url: `${this.config.endpoint}/models`,
         method: 'GET',
-        headers: { Authorization: `Bearer ${apiKey}` },
+        headers: getGrokHeaders(apiKey),
       });
       return Array.isArray(json?.data);
     } catch {
@@ -39,6 +39,7 @@ export class GrokProvider extends BaseProvider {
       const model = options?.model || this.config.defaultModel;
       const body = buildGrokBody(messages, model, {
         maxTokens: options?.maxTokens,
+        reasoningEffort: options?.reasoningEffort,
         temperature: options?.temperature,
       });
 
@@ -51,7 +52,7 @@ export class GrokProvider extends BaseProvider {
 
       const result = parseGrokResponse(json);
       if (!result.success) {
-        return { success: false, content: '', error: result.error, errorCode: 'API_ERROR' };
+        return { success: false, content: '', error: result.error, errorCode: 'API_ERROR', usage: result.usage, tokensUsed: result.usage.totalTokens };
       }
 
       return {

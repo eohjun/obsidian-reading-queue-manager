@@ -36,9 +36,9 @@ test('model migration and edits preserve the queue and valid feature choices', a
   await plugin.loadSettings();
   assert.deepEqual((await plugin.loadData()).items, items);
   const ai = plugin.settings.ai;
-  assert.equal(ai.models.gemini, 'gemini-3.1-flash-lite');
+  assert.equal(ai.models.gemini, 'gemini-3.5-flash-lite');
   assert.equal(ai.featureModels['url-analysis'].model, ai.models.gemini);
-  assert.equal(ai.featureModels['tag-suggestion'].model, 'gpt-5.4-mini');
+  assert.equal(ai.featureModels['tag-suggestion'].model, 'gpt-6.1-terra');
   await plugin.saveSettings();
   assert.deepEqual((await plugin.loadData()).items, items);
   assert.equal((await plugin.loadData()).version, 'v');
@@ -69,14 +69,14 @@ test('price tag suggestions with the actual request model and reported usage', a
   });
   const { CostTracker } = load('src/core/application/services/cost-tracker.ts');
   const { SuggestTagsUseCase } = load('src/core/application/use-cases/suggest-tags.ts');
-  const ai = new AIService({ models: { openai: 'gpt-5.4-mini' }, provider: 'openai', apiKeys: { openai: 'fixture' } });
-  ai.registerProvider(new OpenAIProvider());
   const tracker = new CostTracker();
-  const useCase = new SuggestTagsUseCase({}, tracker);
+  const ai = new AIService({ models: { openai: 'gpt-5.4-mini' }, provider: 'openai', apiKeys: { openai: 'fixture' } }, tracker);
+  ai.registerProvider(new OpenAIProvider());
+  const useCase = new SuggestTagsUseCase({});
   useCase.aiService = ai;
   const result = await useCase.execute({ content: 'fixture', vaultTags: [] });
   assert.equal(result.success, true);
-  const expected = (90 * 0.75 + 10 * 4.50) / 1e6;
+  const expected = (90 * 1 + 10 * 5) / 1e6;
   assert.ok(Math.abs(tracker.getCurrentSpend() - expected) < 1e-12);
   assert.ok(Math.abs(ai.estimateCost(90, 10) - expected) < 1e-12);
 });
@@ -87,4 +87,72 @@ test('retain rate limit errors from the request boundary', async () => {
   });
   const response = await new OpenAIProvider().generateText([], 'fixture');
   assert.equal(response.errorCode, 'RATE_LIMIT');
+});
+
+test('feature and default Grok selections survive restart and share refused usage with the monthly budget', async () => {
+  const legacy = 'grok-4-1-fast-non-reasoning';
+  const requests = [];
+  const requestUrl = async req => {
+    requests.push(req);
+    return { json: {
+      choices: [{ finish_reason: 'length', message: { content: 'partial' } }],
+      usage: { prompt_tokens: 200000, completion_tokens: 1, completion_tokens_details: { reasoning_tokens: 9 } },
+    } };
+  };
+  let data = { items: [{ id: 'keep' }], ai: {
+    provider: 'grok', apiKeys: { grok: 'fixture' }, budgetLimit: 1,
+    models: { grok: legacy, openai: 'custom' },
+    featureModels: {
+      'url-analysis': { provider: 'grok', model: legacy },
+      'tag-suggestion': { provider: 'openai', model: 'custom-tag' },
+    },
+  } };
+  for (let i = 0; i < 3; i++) {
+    const plugin = pluginWithData(data, requestUrl);
+    await plugin.loadSettings();
+    plugin.initializeAIServices();
+    const service = plugin.getAIService();
+    if (i === 0) {
+      await plugin.saveSettings();
+    } else if (i === 1) {
+      for (const result of [await service.simpleGenerate('test'), await service.simpleGenerateForFeature('url-analysis', 'test')]) {
+        assert.equal(result.success, false);
+        assert.equal(result.content, '');
+        assert.equal(result.usage.outputTokens, 10);
+      }
+    } else {
+      await assert.rejects(service.simpleGenerateForFeature('url-analysis', 'test'), /Budget limit/);
+      assert.equal(plugin.costTracker.getCurrentMonthSpend(), 1.0001);
+    }
+    data = await plugin.loadData();
+    assert.equal(data.items[0].id, 'keep');
+    assert.equal(data.ai.models.openai, 'custom');
+    assert.equal(data.ai.featureModels['tag-suggestion'].model, 'custom-tag');
+    assert.equal(data.ai.models.grok, 'grok-4.3');
+    assert.equal(data.ai.featureModels['url-analysis'].reasoningEffort, 'none');
+  }
+  assert.equal(requests.length, 2);
+  for (const request of requests) {
+    assert.equal(request.url, 'https://api.grok.com/v1/chat/completions');
+    assert.equal(JSON.parse(request.body).reasoning_effort, 'none');
+  }
+});
+
+test('custom model remains selectable and unknown cost is not reported as free', async () => {
+  const plugin = pluginWithData({ ai: { provider: 'gemini', apiKeys: { gemini: 'fixture' },
+    models: { gemini: 'my/custom' }, budgetLimit: 0 } }, async req => {
+    assert.equal(req.headers['x-goog-api-key'], 'fixture');
+    assert.doesNotMatch(req.url, /fixture/);
+    return { json: { models: [], candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'ok' }] } }],
+      usageMetadata: { promptTokenCount: 20, candidatesTokenCount: 5 } } };
+  });
+  await plugin.loadSettings();
+  plugin.initializeAIServices();
+  const ai = plugin.getAIService();
+  assert.equal(await ai.testCurrentApiKey(), true);
+  assert.equal((await ai.simpleGenerate('test')).content, 'ok');
+  assert.equal(ai.estimateCost(20, 5), undefined);
+  assert.equal(plugin.costTracker.hasUnpricedUsage(), true);
+  await plugin.saveSettings();
+  assert.equal((await plugin.loadData()).ai.budgetLimit, 0);
 });

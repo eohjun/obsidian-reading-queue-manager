@@ -5,7 +5,6 @@
 
 import type { App } from 'obsidian';
 import { getAIService, AIService } from '../services/ai-service';
-import { CostTracker } from '../services/cost-tracker';
 
 export interface SuggestTagsInput {
   content: string;
@@ -47,13 +46,11 @@ Respond ONLY with a JSON array of tag strings, no markdown:
 
 export class SuggestTagsUseCase {
   private aiService: AIService | null;
-  private costTracker: CostTracker;
   private app: App;
 
-  constructor(app: App, costTracker: CostTracker) {
+  constructor(app: App) {
     this.app = app;
     this.aiService = getAIService();
-    this.costTracker = costTracker;
   }
 
   async execute(input: SuggestTagsInput): Promise<SuggestTagsOutput> {
@@ -74,16 +71,12 @@ export class SuggestTagsUseCase {
         .replace('{vaultTags}', vaultTags.slice(0, 50).join(', ') || 'None')
         .replace('{existingTags}', input.existingTags?.join(', ') || 'None');
 
-      const currentSpend = this.costTracker.getCurrentSpend();
-      const config = this.aiService.getFeatureConfig('tag-suggestion');
       const response = await this.aiService.simpleGenerateForFeature(
         'tag-suggestion',
         prompt,
         undefined,
         { temperature: 0.3, maxTokens: 4096 },  // Reasoning models need more tokens
-        currentSpend
       );
-      this.costTracker.trackResponse(config, 'tag-suggestion', response);
 
       if (!response.success) {
         return {

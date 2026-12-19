@@ -167,7 +167,7 @@ export class InsightsModal extends Modal {
     this.renderGenerateTopicsButton(container);
 
     try {
-      const useCase = new SuggestNoteTopicsUseCase(this.app, this.plugin.costTracker);
+      const useCase = new SuggestNoteTopicsUseCase(this.app);
       const result = await useCase.execute({
         itemId: this.item.id,
         title: this.item.title,

@@ -5,7 +5,18 @@
 
 import { EventEmitter, getEventEmitter } from './event-emitter';
 import type { AIProviderResponse, FeatureModelSettings, FeatureType } from '../../domain/interfaces/llm-provider';
-import { calculateCost } from '../../domain/constants/model-configs';
+import { calculateCost, getModelConfig, migrateModelId } from 'obsidian-llm-shared';
+
+export interface MonthlyUsage {
+  month: string;
+  spend: number;
+  incomplete: boolean;
+}
+
+function currentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth() + 1}`;
+}
 
 export interface UsageRecord {
   id: string;
@@ -32,7 +43,14 @@ export class CostTracker {
   private budgetLimit: number | undefined;
   private emitter: EventEmitter;
 
-  constructor(budgetLimit?: number, emitter?: EventEmitter) {
+  private unpricedMonth?: string;
+
+  constructor(
+    budgetLimit?: number,
+    emitter?: EventEmitter,
+    private readonly prior?: MonthlyUsage,
+    private readonly persist?: (summary: MonthlyUsage) => Promise<void>
+  ) {
     this.budgetLimit = budgetLimit;
     this.emitter = emitter ?? getEventEmitter();
   }
@@ -44,15 +62,25 @@ export class CostTracker {
     this.budgetLimit = limit;
   }
 
-  trackResponse(config: FeatureModelSettings, feature: FeatureType, response: AIProviderResponse): void {
-    const { usage, tokensUsed } = response;
-    if (usage && (usage.inputTokens || usage.outputTokens)) {
-      this.trackUsage(config.provider, config.model, usage.inputTokens, usage.outputTokens, feature);
-    } else if (tokensUsed) {
-      // Retain the previous estimate only for total-only responses.
-      const input = Math.floor(tokensUsed * 0.7);
-      this.trackUsage(config.provider, config.model, input, tokensUsed - input, feature);
+  hasUnpricedUsage(): boolean {
+    const month = currentMonth();
+    return this.unpricedMonth === month || (this.prior?.month === month && this.prior.incomplete);
+  }
+
+  async trackResponse(config: FeatureModelSettings, feature: FeatureType | undefined, response: AIProviderResponse): Promise<void> {
+    const { usage } = response;
+    if (!usage) return;
+    const model = migrateModelId(config.provider, config.model);
+    if (getModelConfig(model) && (usage.inputTokens || usage.outputTokens)) {
+      this.trackUsage(config.provider, model, usage.inputTokens, usage.outputTokens, feature);
+    } else {
+      this.unpricedMonth = currentMonth();
     }
+    await this.persist?.({
+      month: currentMonth(),
+      spend: this.getCurrentMonthSpend(),
+      incomplete: this.hasUnpricedUsage(),
+    });
   }
 
   /**
@@ -82,7 +110,7 @@ export class CostTracker {
 
     // Emit cost update event
     this.emitter.emit('cost:updated', {
-      totalSpend: this.getCurrentSpend(),
+      totalSpend: this.getCurrentMonthSpend(),
       budgetLimit: this.budgetLimit,
     });
 
@@ -111,7 +139,8 @@ export class CostTracker {
   getCurrentMonthSpend(): number {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    return this.getSpendForPeriod(startOfMonth, now);
+    const prior = this.prior?.month === currentMonth() ? this.prior.spend : 0;
+    return prior + this.getSpendForPeriod(startOfMonth, now);
   }
 
   /**
@@ -119,7 +148,7 @@ export class CostTracker {
    */
   getRemainingBudget(): number | undefined {
     if (!this.budgetLimit) return undefined;
-    return Math.max(0, this.budgetLimit - this.getCurrentSpend());
+    return Math.max(0, this.budgetLimit - this.getCurrentMonthSpend());
   }
 
   /**
@@ -127,7 +156,7 @@ export class CostTracker {
    */
   isBudgetExceeded(): boolean {
     if (!this.budgetLimit) return false;
-    return this.getCurrentSpend() >= this.budgetLimit;
+    return this.getCurrentMonthSpend() >= this.budgetLimit;
   }
 
   /**
@@ -135,7 +164,7 @@ export class CostTracker {
    */
   getBudgetUsagePercent(): number | undefined {
     if (!this.budgetLimit) return undefined;
-    return (this.getCurrentSpend() / this.budgetLimit) * 100;
+    return (this.getCurrentMonthSpend() / this.budgetLimit) * 100;
   }
 
   /**

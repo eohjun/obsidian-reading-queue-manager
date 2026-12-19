@@ -12,6 +12,7 @@ export interface AIMessage {
 
 export interface AIRequestOptions {
   model?: string;
+  reasoningEffort?: 'none';
   temperature?: number;
   maxTokens?: number;
   stream?: boolean;
@@ -67,6 +68,7 @@ export type FeatureType = 'url-analysis' | 'tag-suggestion' | 'insight-extractio
 export interface FeatureModelSettings {
   provider: AIProviderType;
   model: string;
+  reasoningEffort?: 'none';
 }
 
 /**
@@ -75,6 +77,7 @@ export interface FeatureModelSettings {
 export interface AISettings {
   provider: AIProviderType;
   apiKeys: Partial<Record<AIProviderType, string>>;
+  grokReasoningEffort?: 'none';
   models: Record<AIProviderType, string>;
   featureModels: Partial<Record<FeatureType, FeatureModelSettings>>;
   defaultLanguage: string;

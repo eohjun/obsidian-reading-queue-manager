@@ -49,8 +49,8 @@ function extendModelConfig(shared: SharedModelConfig): ModelConfig {
   return {
     ...shared,
     tier: inferTier(shared.inputCostPer1M),
-    maxInputTokens: shared.contextWindow,
-    maxOutputTokens: shared.defaultCompletionTokens,
+    maxInputTokens: shared.maxInputTokens ?? shared.contextWindow,
+    maxOutputTokens: shared.maxOutputTokens ?? shared.contextWindow,
     supportsVision: true,
     supportsStreaming: true,
   };
@@ -72,18 +72,13 @@ export const DEFAULT_MODELS = {
   claude: AI_PROVIDERS.claude.defaultModel,
   gemini: AI_PROVIDERS.gemini.defaultModel,
   openai: AI_PROVIDERS.openai.defaultModel,
-  grok: 'grok-4-1-fast-non-reasoning',
+  grok: AI_PROVIDERS.grok.defaultModel,
 };
 
 export const FEATURE_DEFAULT_MODELS: Record<FeatureType, Record<SharedAIProviderType, string>> = {
   'url-analysis': { ...DEFAULT_MODELS },
   'tag-suggestion': { ...DEFAULT_MODELS },
-  'insight-extraction': {
-    claude: 'claude-sonnet-4-6',
-    gemini: 'gemini-2.5-flash',
-    openai: 'gpt-5.4-mini',
-    grok: AI_PROVIDERS.grok.defaultModel,
-  },
+  'insight-extraction': { ...DEFAULT_MODELS },
 };
 
 // ── Helper functions ─────────────────────────────────────────────────

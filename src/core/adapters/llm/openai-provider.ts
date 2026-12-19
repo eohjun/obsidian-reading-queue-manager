@@ -22,7 +22,7 @@ export class OpenAIProvider extends BaseProvider {
       const json = await this.makeRequest<{ data?: unknown[] }>({
         url: `${this.config.endpoint}/models`,
         method: 'GET',
-        headers: { Authorization: `Bearer ${apiKey}` },
+        headers: getOpenAIHeaders(apiKey),
       });
       return Array.isArray(json?.data);
     } catch {
@@ -51,7 +51,7 @@ export class OpenAIProvider extends BaseProvider {
 
       const result = parseOpenAIResponse(json);
       if (!result.success) {
-        return { success: false, content: '', error: result.error, errorCode: 'API_ERROR' };
+        return { success: false, content: '', error: result.error, errorCode: 'API_ERROR', usage: result.usage, tokensUsed: result.usage.totalTokens };
       }
 
       return {

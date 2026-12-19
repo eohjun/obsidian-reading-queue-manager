@@ -231,12 +231,18 @@ export class ReadingQueueSettingTab extends PluginSettingTab {
       .setName('Model')
       .setDesc('Select the model to use')
       .addDropdown((dropdown) => {
+        const selected = aiSettings.models[currentProvider];
+        if (selected && !models.some(model => model.id === selected)) {
+          dropdown.addOption(selected, selected + ' (custom)');
+        }
         for (const model of models) {
-          dropdown.addOption(model.id, `${model.displayName} (${model.tier})`);
+          const none = currentProvider === 'grok' && selected === model.id && aiSettings.grokReasoningEffort === 'none';
+          dropdown.addOption(model.id, `${model.displayName} (${model.tier})${none ? " (no reasoning)" : ""}`);
         }
         dropdown
           .setValue(aiSettings.models[currentProvider])
           .onChange(async (value) => {
+            if (currentProvider === 'grok') delete aiSettings.grokReasoningEffort;
             this.plugin.settings.ai.models[currentProvider] = value;
             await this.plugin.saveSettings();
           });
@@ -290,11 +296,11 @@ export class ReadingQueueSettingTab extends PluginSettingTab {
       .addText((text) => {
         text
           .setPlaceholder('5.00')
-          .setValue(aiSettings.budgetLimit?.toString() || '')
+          .setValue(aiSettings.budgetLimit?.toString() ?? '')
           .onChange(async (value) => {
             const parsed = parseFloat(value);
             if (!isNaN(parsed) && parsed >= 0) {
-              this.plugin.settings.ai.budgetLimit = parsed > 0 ? parsed : undefined;
+              this.plugin.settings.ai.budgetLimit = parsed;
               await this.plugin.saveSettings();
             }
           });
@@ -311,7 +317,7 @@ export class ReadingQueueSettingTab extends PluginSettingTab {
       const budgetLimit = aiSettings.budgetLimit;
       const costEl = containerEl.createDiv({ cls: 'rq-cost-display' });
       costEl.createEl('p', {
-        text: `This month's usage: $${currentSpend.toFixed(4)}${budgetLimit ? ` / $${budgetLimit.toFixed(2)}` : ''}`,
+        text: `Estimated this month: $${currentSpend.toFixed(4)}${costTracker.hasUnpricedUsage() ? ' + unpriced usage' : ''}${budgetLimit ? ` / $${budgetLimit.toFixed(2)}` : ''}`,
       });
       if (budgetLimit) {
         const percentage = (currentSpend / budgetLimit) * 100;

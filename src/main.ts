@@ -1,6 +1,5 @@
 import { Plugin, WorkspaceLeaf } from 'obsidian';
-import { isDeprecatedModel, getProviderConfig } from 'obsidian-llm-shared';
-import type { AIProviderType } from 'obsidian-llm-shared';
+import { migrateModels } from './migrate-models';
 import { ReadingItem } from './core/domain/entities/reading-item';
 import { IReadingQueueRepository } from './core/domain/interfaces/reading-queue-repository.interface';
 import { ObsidianReadingQueueRepository } from './core/adapters/obsidian/reading-queue-repository';
@@ -16,7 +15,7 @@ import {
   resetAIService,
   getAIService,
 } from './core/application/services/ai-service';
-import { CostTracker } from './core/application/services/cost-tracker';
+import { CostTracker, type MonthlyUsage } from './core/application/services/cost-tracker';
 import { getEventEmitter, resetEventEmitter } from './core/application/services/event-emitter';
 import {
   ReadingQueueView,
@@ -31,6 +30,7 @@ export default class ReadingQueuePlugin extends Plugin {
   declare settings: ReadingQueueSettings;
   repository!: IReadingQueueRepository;
   costTracker!: CostTracker;
+  private priorUsage?: MonthlyUsage;
   private _repositoryImpl!: ObsidianReadingQueueRepository;
 
   // Queue and settings share one data file. Serialize the whole read/merge/write.
@@ -121,11 +121,13 @@ export default class ReadingQueuePlugin extends Plugin {
     // Initialize CostTracker
     this.costTracker = new CostTracker(
       this.settings.ai.budgetLimit,
-      emitter
+      emitter,
+      this.priorUsage,
+      monthlyUsage => this.patchData({ monthlyUsage })
     );
 
     // Initialize AI Service with providers
-    const aiService = initializeAIService(this.settings.ai);
+    const aiService = initializeAIService(this.settings.ai, this.costTracker);
 
     // Register all LLM providers
     aiService.registerProvider(new ClaudeProvider());
@@ -138,15 +140,18 @@ export default class ReadingQueuePlugin extends Plugin {
 
   async loadSettings(): Promise<void> {
     const loaded = await this.loadData();
+    this.priorUsage = loaded?.monthlyUsage;
+    if (loaded?.ai && migrateModels(loaded.ai)) await this.patchData({ ai: loaded.ai });
 
     // Start with defaults (deep copy to prevent mutation)
     this.settings = {
       ...DEFAULT_SETTINGS,
       ai: {
         ...DEFAULT_SETTINGS.ai,
-        apiKeys: { ...DEFAULT_SETTINGS.ai.apiKeys },
-        models: { ...DEFAULT_SETTINGS.ai.models },
-        featureModels: { ...DEFAULT_SETTINGS.ai.featureModels },
+        ...loaded?.ai,
+        apiKeys: { ...loaded?.ai?.apiKeys },
+        models: { ...DEFAULT_SETTINGS.ai.models, ...loaded?.ai?.models },
+        featureModels: { ...loaded?.ai?.featureModels },
       },
     };
 
@@ -157,57 +162,6 @@ export default class ReadingQueuePlugin extends Plugin {
       if (loaded.showCompletedItems !== undefined) this.settings.showCompletedItems = loaded.showCompletedItems;
       if (loaded.showAbandonedItems !== undefined) this.settings.showAbandonedItems = loaded.showAbandonedItems;
       if (loaded.defaultNoteFolder !== undefined) this.settings.defaultNoteFolder = loaded.defaultNoteFolder;
-
-      // Deep merge AI settings
-      if (loaded.ai) {
-        // Merge primitive AI settings
-        if (loaded.ai.provider !== undefined) this.settings.ai.provider = loaded.ai.provider;
-        if (loaded.ai.defaultLanguage !== undefined) this.settings.ai.defaultLanguage = loaded.ai.defaultLanguage;
-        if (loaded.ai.budgetLimit !== undefined) this.settings.ai.budgetLimit = loaded.ai.budgetLimit;
-        if (loaded.ai.autoAnalyzeOnAdd !== undefined) this.settings.ai.autoAnalyzeOnAdd = loaded.ai.autoAnalyzeOnAdd;
-        if (loaded.ai.autoSuggestTags !== undefined) this.settings.ai.autoSuggestTags = loaded.ai.autoSuggestTags;
-        if (loaded.ai.autoSuggestPriority !== undefined) this.settings.ai.autoSuggestPriority = loaded.ai.autoSuggestPriority;
-
-        // Deep merge nested objects (preserve user values while adding new defaults)
-        if (loaded.ai.apiKeys) {
-          this.settings.ai.apiKeys = { ...this.settings.ai.apiKeys, ...loaded.ai.apiKeys };
-        }
-        if (loaded.ai.models) {
-          this.settings.ai.models = { ...this.settings.ai.models, ...loaded.ai.models };
-        }
-        if (loaded.ai.featureModels) {
-          this.settings.ai.featureModels = { ...this.settings.ai.featureModels, ...loaded.ai.featureModels };
-        }
-      }
-    }
-    await this.migrateDeprecatedModels();
-  }
-
-  private async migrateDeprecatedModels(): Promise<void> {
-    const providers: AIProviderType[] = ['claude', 'openai', 'gemini', 'grok'];
-    let changed = false;
-    const models = this.settings.ai.models as Record<string, string>;
-    for (const provider of providers) {
-      const saved = models[provider];
-      if (saved && isDeprecatedModel(saved)) {
-        const fallback = getProviderConfig(provider)?.defaultModel;
-        if (fallback) {
-          console.warn(`[reading-queue] Migrated deprecated model ${saved} → ${fallback}`);
-          models[provider] = fallback;
-          changed = true;
-        }
-      }
-    }
-    for (const config of Object.values(this.settings.ai.featureModels)) {
-      if (!config || !isDeprecatedModel(config.model)) continue;
-      const fallback = getProviderConfig(config.provider)?.defaultModel;
-      if (fallback) {
-        config.model = fallback;
-        changed = true;
-      }
-    }
-    if (changed) {
-      await this.patchData(this.settings);
     }
   }
 

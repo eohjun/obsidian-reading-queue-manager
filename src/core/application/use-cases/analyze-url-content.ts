@@ -7,7 +7,6 @@ import { requestUrl } from 'obsidian';
 import { ContentAnalysis } from '../../domain/entities/content-analysis';
 import type { PriorityLevelType } from '../../domain/value-objects/priority-level';
 import { getAIService, AIService } from '../services/ai-service';
-import { CostTracker } from '../services/cost-tracker';
 import { getEventEmitter } from '../services/event-emitter';
 
 export interface AnalyzeUrlContentInput {
@@ -68,11 +67,9 @@ Guidelines:
 
 export class AnalyzeUrlContentUseCase {
   private aiService: AIService | null;
-  private costTracker: CostTracker;
 
-  constructor(costTracker: CostTracker) {
+  constructor() {
     this.aiService = getAIService();
-    this.costTracker = costTracker;
   }
 
   async execute(input: AnalyzeUrlContentInput): Promise<AnalyzeUrlContentOutput> {
@@ -102,7 +99,6 @@ export class AnalyzeUrlContentUseCase {
 
       // 4. Generate analysis using LLM
       const prompt = ANALYSIS_PROMPT.replace('{content}', contentForAnalysis);
-      const currentSpend = this.costTracker.getCurrentSpend();
 
       const config = this.aiService.getFeatureConfig('url-analysis');
       const response = await this.aiService.simpleGenerateForFeature(
@@ -110,9 +106,7 @@ export class AnalyzeUrlContentUseCase {
         prompt,
         undefined,
         { temperature: 0.3, maxTokens: 8192 },  // Reasoning models need more tokens
-        currentSpend
       );
-      this.costTracker.trackResponse(config, 'url-analysis', response);
 
       if (!response.success) {
         emitter.emit('analysis:failed', { itemId: input.itemId, error: response.error || 'Unknown error' });

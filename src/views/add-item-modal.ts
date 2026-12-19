@@ -313,7 +313,7 @@ export class AddItemModal extends Modal {
     new Notice('Analyzing content...');
 
     try {
-      const useCase = new AnalyzeUrlContentUseCase(costTracker);
+      const useCase = new AnalyzeUrlContentUseCase();
       const result = await useCase.execute({
         itemId: 'temp-' + Date.now(),
         url: this.url.trim(),
